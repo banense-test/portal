@@ -428,3 +428,323 @@ stop
 
 **If the directory cannot be reached,** the page shows a no-connection message and produces no file at all — never a partial file with missing names. Try again when the network is back.
 
+## Operations Guide
+This section addresses Infrastructure (STK-003) — the team that operates the Windows Server estate, Active Directory and Keycloak — and whoever holds the HR Administrator account. It covers installation, configuration, scheduled jobs, backup and restore, monitoring and maintenance.
+
+**Deployment is Infrastructure's, not the team's.** The build and test pipeline runs on the hosted CI of the configured SCM provider; it never holds production data or credentials, and it never deploys (CON-015). The release is handed over and installed by Infrastructure on the existing internal Windows Server estate (CON-010).
+
+### The installation topology
+
+```plantuml
+@startuml
+title Portal — what is installed where, and what the portal only connects to
+
+skinparam componentStyle rectangle
+
+node "Corporate workstation\n3 offices — current Chrome or Edge (NFR-006)" as WS {
+  component "Browser\nno plug-in, no install, no local cache" as BR
+}
+
+node "Internal corporate network — reachable only from inside (NFR-007)" as LAN {
+
+  node "Existing Windows Server estate — operated by Infrastructure (CON-010)" as ESTATE {
+
+    node "Portal application host\nIIS or ASP.NET Core host on .NET 10 (CON-011)" as APPHOST {
+      component "Portal application\nCOMP-012 publication boundary\none HTTPS endpoint, internal bind only" as APP
+      component "Razor Pages + REST API\nCON-012\nPOST /api/clocking/press (API-001)" as SURF
+    }
+
+    node "Database instance\nPostgreSQL 18 — major pinned (CON-013)" as DBHOST {
+      component "Database portal\nschema TBL-001..TBL-004\nrole portal_app — least privilege" as DB
+      component "deploy/sql/0001_baseline.sql\napplied once, in order, by Infrastructure" as MIG
+    }
+  }
+
+  node "Keycloak\nEXISTING — not installed by this project (CON-014)" as KC
+  node "Active Directory domain controllers\nEXISTING — read only (CON-006)" as AD
+}
+
+node "Hosted CI — SCM provider (CON-015)\nbuilds and tests; holds no production credential; never deploys" as CI
+
+BR --> APP : HTTPS — internal network only (NFR-007)
+APP --> SURF
+SURF --> DB : SQL — same estate
+SURF --> KC : OIDC sign-in redirect,\nintra-network (CON-014)
+SURF --> AD : LDAP read only (CON-006)
+MIG ..> DB : applied at deployment,\nbefore first start
+CI ..> APP : the release artifact is handed over;\nInfrastructure installs it
+
+note bottom of LAN
+  Two things are installed here: the portal application on the
+  application host, and the schema script on the database instance.
+  Keycloak and Active Directory are already there — the portal is
+  only a client of each. No cloud node and no internet node exists.
+end note
+note right of DB
+  The portal starts no migration of its own.
+  The application role portal_app may not UPDATE or DELETE
+  clockings or audit rows (CON-002, NFR-003).
+end note
+@enduml
+```
+
+| Node | What runs there | Installed by this project | Constraint |
+|---|---|---|---|
+| Corporate workstation | current Chrome or Edge; the clocking page's script keeps a press in browser localStorage for up to 5 minutes | no — browser only | NFR-006, AC-005 |
+| Portal application host | the one ASP.NET Core application on .NET 10 (Razor Pages + REST API), published over one HTTPS endpoint bound to the internal network | **yes** | CON-010, CON-011, CON-012, NFR-007 |
+| Database instance | PostgreSQL 18, carrying the portal schema `TBL-001`..`TBL-004` | **yes** — the schema script, not the database engine | CON-013 |
+| Keycloak | the existing OIDC provider inside the corporate network | **no** — the portal is a client of it | CON-014 |
+| Active Directory domain controllers | the six employee fields and the AD group membership | **no** — read only, never written to | CON-006 |
+| Hosted CI | build and test of the release | not a production node | CON-015 |
+
+There is exactly one deployment unit: the single portal application. No second service, no queue consumer and no scheduled job is placed (Process view of the Software Architecture Document).
+
+### Pre-requisites
+
+| Pre-requisite | Value | Source |
+|---|---|---|
+| .NET 10 runtime on the portal application host | .NET 10, as the release was built against | CON-011 |
+| PostgreSQL 18 on the database instance, reachable from the application host | major 18 pinned; the patch level floats | CON-013 |
+| One HTTPS endpoint on the internal network for the portal | internal bind only; no external endpoint | NFR-007 |
+| The OIDC client for the portal registered in the corporate Keycloak | this is **not** project work — the client is already registered and its credentials are with the team | CON-010, CON-017 |
+| A read-only bind account on Active Directory | the account the portal reads the directory with | CON-006 |
+| The real configuration values | issuer, client id, client secret, LDAP host, bind account, base DN, HR AD group, connection string | CON-017 |
+
+The portal writes nothing to Active Directory and nothing to Keycloak. It requires no LDAP write privilege, no directory schema change and no Keycloak realm change.
+
+### Install the portal
+
+```plantuml
+@startuml
+title Install the portal on the corporate estate (Infrastructure) — the steps that decide success
+
+start
+:Unpack the release handed over by the team
+(application artifact, deploy/sql/0001_baseline.sql, configuration key list);
+
+:Check the pre-requisites:
+- .NET 10 runtime present on the application host (CON-011)
+- PostgreSQL 18 installed on the database instance (CON-013)
+- one HTTPS endpoint on the internal network for the portal (NFR-007);
+
+if (Do all three hold?) then (yes)
+else (no)
+  :An unavailable pinned major is a change request,
+  never a silent upgrade (R009);
+  stop
+endif
+
+:Apply deploy/sql/0001_baseline.sql to the portal database,
+in order — it runs in one transaction;
+note right
+  It creates the four tables TBL-001..TBL-004,
+  their constraints, the two triggers, the schema_migration
+  table and the role portal_app with least privilege.
+  The portal starts no migration of its own.
+end note
+
+:Write the real configuration values into the portal's configuration
+(file or environment variables — never into the release):
+Portal:Identity, Portal:Ldap, Portal:Store;
+
+:Grant the portal_app role a login credential and
+put that credential in Portal:Store:ConnectionString;
+
+:Start the portal application on the application host;
+
+if (Does the portal answer on the internal endpoint?) then (yes)
+  :Sign in with a test corporate account (NFR-004);
+  :Open the Directory and search for a colleague (UC-007);
+  :Record a test clocking, then check the Clocking report (UC-001, UC-009);
+else (no)
+  :Read the application log — a configuration key
+  or a network path is wrong; correct it and restart;
+  stop
+endif
+
+stop
+@enduml
+```
+
+**The steps, in order.**
+
+1. **Check the two pinned majors.** .NET 10 on the application host and PostgreSQL 18 on the database instance. A pinned major that is not available on the estate is a change request, never a silent move to another major (R009).
+2. **Apply the schema script.** Run `deploy/sql/0001_baseline.sql` against the portal database, inside one transaction, as the role that can create tables, functions, triggers and roles. It creates `TBL-001 clocking_record`, `TBL-002 news_item`, `TBL-003 worker_category_link`, `TBL-004 audit_record`, their constraints and indexes, the two triggers, the `schema_migration` table, and the application role `portal_app` with its least-privilege grants. Re-running it is a no-op: the role creation is guarded and `schema_migration` records the applied version.
+3. **Write the configuration values.** Set the keys of the configuration reference below in the portal's configuration — in the deployed configuration file or in environment variables. The release ships placeholders only; the real values are written here and are never committed to the source repository or a CI log (CON-017, R005).
+4. **Create the role credential.** Give the `portal_app` role a login password on the database instance and put that credential in `Portal:Store:ConnectionString`. The credential is not in the schema script.
+5. **Start the portal application** on the application host, bound to the HTTPS endpoint on the internal network.
+6. **Verify** — below.
+
+**The database starts empty.** There is no data migration: no Excel sheet is imported, the historical Excel clocking sheets stay on the shared drive as a read-only archive, and the portal records new clockings from go-live onwards (CON-018).
+
+### Verify the installation
+
+| Check | Expected result |
+|---|---|
+| The portal answers on the HTTPS endpoint from a corporate workstation | the sign-in redirect to Keycloak, not a certificate or connection error |
+| Sign in with a corporate account | you land on the clocking card; the sidebar shows the entries for your AD group |
+| Sign in with an account in the HR AD group | the sidebar additionally shows the HR Administrator entries |
+| Open the Directory and search for a colleague | the colleague's entry shows the six AD fields plus the worker category; an empty AD field shows an em dash |
+| Record a test clocking | the card confirms the recorded time in Madrid local time |
+| Open Clocking report as an HR Administrator and export the month | a CSV with the eight columns `EmployeeId, FullName, WorkerCategory, Date, ClockIn, ClockOut, HoursWorked, Corrected`, in that order |
+| Export as a non-HR account | refused — nothing read, no file produced |
+| Stop the network path to Active Directory and open the Directory | the no-connection message, and no cached data |
+
+After verification, the test clocking and the test CSV are ordinary records in the portal: HR corrects or inserts a clocking through the portal's correction form, never by writing to the database.
+
+### Configuration reference
+
+All configuration values are placeholders in the release and are written by Infrastructure at deployment (CON-017). They live in configuration, never in code.
+
+```json
+{
+  "Portal": {
+    "Identity": {
+      "Issuer": "<oidc-issuer-placeholder>",
+      "ClientId": "<oidc-client-id-placeholder>",
+      "ClientSecret": "<oidc-client-secret-placeholder>",
+      "HrGroupClaimValue": "<hr-ad-group-placeholder>"
+    },
+    "Ldap": {
+      "Host": "<ldap-host-placeholder>",
+      "Port": 389,
+      "BindAccount": "<bind-account-placeholder>",
+      "BindPassword": "<bind-password-placeholder>",
+      "BaseDn": "<base-dn-placeholder>",
+      "UseTls": false
+    },
+    "Store": {
+      "ConnectionString": "<postgres-connection-string-placeholder>"
+    }
+  }
+}
+```
+
+| Key | What it must hold | Valid values | Default in the release |
+|---|---|---|---|
+| `Portal:Identity:Issuer` | the OIDC issuer of the corporate Keycloak, inside the corporate network | the issuer address the Keycloak realm publishes | placeholder |
+| `Portal:Identity:ClientId` | the client id of the portal's already-registered OIDC client | the registered client id | placeholder |
+| `Portal:Identity:ClientSecret` | the client secret of that client | the registered secret | placeholder |
+| `Portal:Identity:HrGroupClaimValue` | the claim value that identifies membership of the HR AD group | the HR AD group value your Keycloak puts in the session claim | placeholder |
+| `Portal:Ldap:Host` | the host of the Active Directory domain controller the portal reads | a reachable host on the internal network | placeholder |
+| `Portal:Ldap:Port` | the LDAP port | an integer; 389 is the plain LDAP port | 389 |
+| `Portal:Ldap:BindAccount` | the read-only bind account | an account permitted to read the six employee fields | placeholder |
+| `Portal:Ldap:BindPassword` | the password of the bind account | the account's password | placeholder |
+| `Portal:Ldap:BaseDn` | the base DN the directory search starts from | the distinguished name of the search base | placeholder |
+| `Portal:Ldap:UseTls` | whether the LDAP connection is made over TLS | `true` or `false` | `false` |
+| `Portal:Store:ConnectionString` | the PostgreSQL 18 connection to the portal database, carrying the `portal_app` credential | a connection string that connects as `portal_app` | placeholder |
+
+**Two settings decide who is an HR Administrator.** `Portal:Identity:Issuer`, `ClientId` and `ClientSecret` make the sign-in work; `Portal:Identity:HrGroupClaimValue` decides which accounts are HR Administrators. It is the claim the corporate Keycloak puts in the session — the portal does not query Active Directory for group membership (NFR-005). If `HrGroupClaimValue` is wrong, every account signs in as an Employee: no HR Administrator entry appears and every HR operation is refused.
+
+**No other setting exists.** The worker categories (Full-time, Part-time, Contractor, Intern) and the news categories (General, HR, IT, Events) are fixed data with no configuration and no administration screen — a fifth value is a change request (CON-005, CON-021). The time zone is Europe/Madrid and is not configurable (CON-008).
+
+**Keeping the secrets out.** Real values are written into the deployed configuration only. They are never committed to the source repository, never echoed in a CI log and never sent to the build pipeline; a real credential that does reach the repository or a log is rotated by its owner (R005, CON-015).
+
+### Scheduled jobs
+
+**The portal runs no scheduled job.** There is no background service, no scheduler, no synchronisation job and no queue consumer: nothing runs when no request is in flight (Process view of the Software Architecture Document). No job, and no trigger for one, exists in the delivered repository.
+
+| Job an operator might expect | Exists? | What happens instead |
+|---|---|---|
+| nightly clocking export or e-mail | **no** | HR exports the month from the Clocking report screen when HR wants it (UC-009) |
+| automatic news featuring or expiry | **no** | featuring is a manual flag HR sets when publishing or editing (CON-003) |
+| synchronisation of employees from Active Directory | **no** | there is no local copy: the directory is read over LDAP on each request (CON-006, CON-007) |
+| reconciliation or conflict job | **no** | nothing is copied, so there is nothing to reconcile |
+| purge or retention job | **no** | unpublishing hides a news item and never deletes it; no retention period is mandated (CON-004, NFR-003) |
+| backup job | not this project's | the PostgreSQL instance is covered by Infrastructure's existing server-backup practice (CON-020) |
+
+The only time-driven behaviour in the system runs in the employee's browser: the clocking page's page-level script retries a held press for up to 5 minutes (AC-005). It is not a job, it starts only on a press, and it runs on the workstation, not on the server.
+
+### Backup and restore
+
+**What is backed up.** One store holds all portal data: the PostgreSQL 18 database instance on the corporate estate, carrying four record families — `TBL-001` clockings, `TBL-002` news items, `TBL-003` the worker-category link, `TBL-004` audit records. Nothing else is portal data: there is no local employee copy to protect (the six AD fields live in Active Directory, which Infrastructure already protects) and no file store.
+
+**Who does it.** The Infrastructure team's existing server-backup practice already covers this PostgreSQL instance in restorable form, confirmed in writing with a verified restore test (CON-020). **No backup design, no backup tooling and no restore procedure is built by this project** — the portal adds none and configures none. An operator restores the instance by the estate's existing practice.
+
+**What the portal needs on a restore.** Two things must hold after a restore for the portal to work: the restored database carries the schema migration recorded in `schema_migration`, and the `portal_app` role and its privileges are present. A restore that reverts the database to a point before the migration was applied leaves the portal unable to read or write — re-apply the schema script and restart the application.
+
+**Not established, and asked this round.** The following figures are not stated in any project source, and are recorded here as not established rather than invented. They are the stakeholder's / Infrastructure's to state:
+
+- the frequency of the backup of this PostgreSQL instance (how often a restore point is taken);
+- how long a restore takes, and how far back a restore returns;
+- whether the backup covers the four record families only or the whole instance.
+
+| Backup fact | Value | Source |
+|---|---|---|
+| What is backed up | the PostgreSQL 18 instance carrying the four record families | CON-020, Data store schema |
+| Who backs up | Infrastructure, by their existing practice | CON-020 |
+| Restore test | confirmed in writing, by Infrastructure | CON-020 |
+| Backup frequency | **not established** — not stated in any project source | asked this round |
+| Restore duration, and the point a restore returns to | **not established** — not stated in any project source | asked this round |
+| Backup design, tooling or a restore procedure built by this project | none — out of scope | CON-020 |
+
+### Monitoring and maintenance
+
+```plantuml
+@startuml
+title Routine operations of the portal — who does what, and when
+
+|Infrastructure|
+start
+:Keeps the application host and the PostgreSQL 18 instance running
+inside the operating window — Mon-Fri 07:00-19:00 Europe/Madrid (NFR-002);
+:Backs up and restores the PostgreSQL instance with the existing
+server-backup practice (CON-020 — not a deliverable of this project);
+:Applies a schema script when a release ships one, in order,
+before the new application version starts;
+:Leaves Active Directory and Keycloak unchanged — the portal is
+only a client of each (CON-006, CON-014);
+
+|HR Administrator|
+:Uses the portal during the working day —
+looks at the month's clockings and exports the CSV at month end;
+note right
+  The export is HR-initiated. Nothing runs on a schedule:
+  there is no nightly job, no automatic e-mail, no
+  automatic export (Process view of the SAD).
+end note
+:Checks the exported file for empty ClockOut cells —
+each one is a day with an incomplete clocking;
+:Handles each incident by the process HR owns — the portal
+records clockings, it does not record absences or leave;
+
+|Employee|
+:Clocks in and out from the clocking card;
+:Reports a missed clocking to HR — there is no
+self-service correction screen for employees (CON-002);
+
+|Infrastructure|
+:Reads the audit records directly from the database when
+compliance asks — there is no audit screen in the portal (NFR-003);
+stop
+@enduml
+```
+
+**Operating window.** The portal is expected to be available Monday to Friday, 07:00–19:00 Europe/Madrid, with fault tolerance inside the corporate network. 24/7 operation is not required (NFR-002). Plan maintenance outside that window where you can.
+
+**What to watch.**
+
+| Signal | Where | What it means |
+|---|---|---|
+| The portal answers on the internal HTTPS endpoint | the endpoint | if it does not, the application is down or misconfigured — read the application log |
+| Sign-in redirects to Keycloak and returns | the browser | the OIDC values (`Portal:Identity:Issuer`, `ClientId`, `ClientSecret`) or the network path to Keycloak are wrong |
+| The Directory page shows a no-connection message | the browser | the LDAP path, the bind credential or the base DN is wrong, or Active Directory is unreachable |
+| The Clocking report or the export shows a no-connection message | the browser | Active Directory could not be reached to resolve full names — no partial file is produced |
+| A user reports an HR screen is missing | the browser | their account is not in the HR AD group, or `Portal:Identity:HrGroupClaimValue` does not match the claim |
+| The database refuses a write | the application log | a store constraint fired — a rule of the day (CON-001), the featured-at-most-one invariant (CON-003) or a privilege the role does not hold |
+
+**The operating constraints you must keep.**
+
+- **Access is reachable from the internal network only.** There is one publication surface and no external endpoint (NFR-007). Do not publish the portal outside the corporate network.
+- **The portal writes nothing to Active Directory and nothing to Keycloak.** It needs a read-only bind account and no directory change (CON-006, CON-014).
+- **Do not change rows by hand to fix data.** A clocking is corrected or inserted by HR through the portal, which records who, when, the previous value and a reason. The `portal_app` role itself cannot update or delete a clocking row or an audit row — a manual change as a privileged user bypasses the audit trail the compliance record depends on (CON-002, NFR-003).
+- **The audit records are read directly from the database.** There is no audit screen and none is built (NFR-003). Read `TBL-004 audit_record`; each row names its subject — the news item, the worker, or the worker and the calendar date.
+- **Unpublishing never deletes.** `portal_app` holds no DELETE privilege on `news_item`; a news item is hidden, never removed (CON-004).
+- **Do not import the historical Excel sheets.** The portal starts empty and records clockings from go-live (CON-018).
+
+**A later schema change.** Each migration is one numbered file under `deploy/sql/`, applied in order before the new application version starts. A schema change is applied by Infrastructure, never started by the application. `schema_migration` holds the applied versions, so a re-applied version is a no-op. Once clockings exist, a change is a new forward script — data is never dropped to undo a design mistake.
+
+**A later release.** Same path as the first install: hand over is by the team, install is by Infrastructure, the pinned majors (.NET 10, PostgreSQL 18) are checked, any new schema script is applied, the configuration values are re-confirmed, the application is restarted, and the verification table above is run again.
+
+**Where the audit trail is.** `TBL-004 audit_record` holds one row per audited event — a news item published, edited or unpublished, a worker category changed, a clocking corrected or inserted. Every row carries who and when; the clocking correction additionally carries the previous value and the reason. Row-level evidence of the audit is read with ordinary SQL; no report, view or screen is provided for it.
+
