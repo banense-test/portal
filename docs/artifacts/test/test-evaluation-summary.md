@@ -401,27 +401,24 @@ end note
 @enduml
 ```
 ## Defects and Incidents
-**The SCM issue tracker is the defect ledger of this effort, and it was read live at this iteration (2026-12-20): 17 issues returned, 16 open and one closed.** What the repository tracks, as the tracker records it:
+**The SCM issue tracker is the defect ledger of this effort, and it was read live at this iteration (2026-12-21): 23 issues returned, 22 open and one closed.** What the repository tracks, as the tracker records it:
 
 **Open change requests — `cr:approved`, each with a CCB disposition.**
 
 | Issue | What the tracker records | Severity | Priority | Assigned executor |
 |---|---|---|---|---|
 | Issue #15 | integration blocker — PRs #12, #13 and #10 refused with merge conflicts on the shared composition root `src/Portal.Web/Program.cs` | blocker | critical | Implementer |
+| Issue #26 | Elaboration E3 integration blocked — `iteration/E3` carries no commit; PR #24 held at CHANGES_REQUESTED on Implementation Model#F7; the iteration-close pull request refused | blocker | critical | Implementer |
 | Issue #8 | the CI pipeline provisions no PostgreSQL 18 and no stand-in directory — no constraint can fire and no LDAP bind can happen on the build | major | critical | Integrator |
 | Issue #18 | `PostgresStoreIntegrationTests` returns without asserting when `PORTAL_TEST_POSTGRES` is absent — a run without the store reports green | major | critical | Tester |
 | Issue #5 | the AC-005 retry path has no executed evidence — `clocking-retry.js` is asserted by substring on source text | major | high | Tester |
-| Issue #6 | the CSV export (UC-009, FR-009) has no implementation on any ref | major | high | Implementer |
-| Issue #7 | the LDAP gateway never binds to a directory — the in-process stand-in replaces it (R001) | major | high | Tester |
+| Issue #6 | the CSV export (UC-009, FR-009) has no implementation on a merged ref — the store-side month read unasserted | major | high | Implementer |
+| Issue #7 | the LDAP gateway never binds to a directory on a merged ref — the in-process stand-in replaces it (R001) | major | high | Tester |
 | Issue #17 | `ux_clocking_supersedes`, `ux_news_item_featured`, `trg_news_item_featured_clear`, `ck_audit_subject` and `ck_audit_clocking_carries_value_and_reason` never fire — asserted as SQL text only | major | high | Tester |
 | Issue #19 | `trg_clocking_record_guard` and the remaining baseline constraints never fire — the day rule is proven in C# only, not at the store | major | high | Tester |
+| Issue #27 | the HR report page defaults a malformed month reference instead of refusing it — TC-056 fails at the composed candidate ref | major | high | Implementer |
+| Issue #28 | twelve designed Test Case boundaries carry no assertion at the composed candidate ref — TC-011, TC-013, TC-019, TC-041, TC-042, TC-045, TC-046, TC-049, TC-051, TC-052, TC-053, TC-057 | major | high | Tester |
 | Issue #20 | branch `feature/E2-uc009-clocking-report-export` matches no published branch pattern | minor | low | Implementer |
-
-**Open change request not yet dispositioned — `cr:logged`.**
-
-| Issue | What the tracker records | Severity | Priority | Raised by |
-|---|---|---|---|---|
-| Issue #26 | Elaboration E3 integration blocked — `iteration/E3` carries no commit; PR #24 (R014 composition root) `CHANGES_REQUESTED`, iteration-close PR refused | blocker | — (not yet assigned) | Integrator |
 
 **Closed this cycle — `cr:complete`.**
 
@@ -429,11 +426,11 @@ end note
 |---|---|---|
 | Issue #4 | `deploy/sql/0001_baseline.sql` aborted on a fresh PostgreSQL 18 — four GRANTs named a role the file never creates | the migration applies on a fresh PostgreSQL 18 and the two unique indexes fire (Issues #17, #19; PR #11 merged) |
 
-**Open self-audit process defects — `process-defect`, not change requests.** Issues #9, #14, #21, #22, #23 and #25 were raised by IARI's self-audit of a role's recorded tool calls. They carry no CR label and no CCB disposition; they are triaged as the tracker records them.
+**Open self-audit process defects — `process-defect`, not change requests.** Issues #9, #14, #21, #22, #23, #25, #29, #30, #31 and #32 were raised by IARI's self-audit of a role's recorded tool calls. They carry no CR label and no CCB disposition; they are triaged as the tracker records them. #29 and #30 are Elaboration iteration 3 records; #31 and #32 are Elaboration iteration 4 records.
 
-**Reading of the ledger.** Issues #4..#8 were raised from Architecture Test Execution in Elaboration iteration 1; Issues #17, #18 and #19 from the Elaboration iteration 2 execution. Issue #15 is the Integrator's integration blocker of Elaboration iteration 2 and Issue #26 the Elaboration E-3 integration blocker; both name the subsystems they hold — UC-001, UC-007 and UC-009. Priority is the Change Control Manager's; the Change Request artifact is the registry of the CCB dispositions and the SCM tracker carries the live state, which is read per iteration rather than carried forward.
+**Reading of the ledger.** Issues #4..#8 were raised from Architecture Test Execution in Elaboration iteration 1; Issues #17, #18 and #19 from the Elaboration iteration 2 execution; Issues #27 and #28 from the Elaboration iteration 3 execution at the composed candidate ref. Issue #15 is the Integrator's integration blocker of Elaboration iteration 2 and Issue #26 the Elaboration E-3 integration blocker; both name the subsystems they hold — UC-001, UC-007 and UC-009. Priority is the Change Control Manager's; the Change Request artifact is the registry of the CCB dispositions and the SCM tracker carries the live state, which is read per iteration rather than carried forward.
 
-**What the findings ledger holds is not a defect record.** The Code Reviewer lens's findings on the Implementation Model (`Implementation Model#F1`..`#F9`) are a review record against that artifact: they are where the unexercised mechanisms were named, and the change requests that carry those mechanisms into this tracker are the issues above. They are not test results and not defect records of this effort.
+**What the findings ledger holds is not a defect record.** The review lenses' findings on the artifacts are a review record against those artifacts; they are where the unexercised mechanisms were named, and the change requests that carry those mechanisms into this tracker are the issues above. They are not test results and not defect records of this effort.
 
 **A defect enters this ledger from a Test Case result** — a failure, or a case that cannot be executed because the mechanism it names is absent or unexercised. **The defect ledger is the SCM issue tracker** — one record per defect, carrying its state, its labels, the Test Case that showed it and the build run that proves the fix. No second defect ledger is kept. Priority is the Change Control Manager's; the test effort contributes the reproduction, the Test Case and the severity evidence.
 
@@ -506,12 +503,17 @@ stop
 
 ```plantuml
 @startuml
-title Portal — the defect ledger at this iteration: the SCM issue tracker, read live (2026-12-20)
+title Portal — the defect ledger at this iteration: the SCM issue tracker, read live (2026-12-21)
 
 skinparam classAttributeIconSize 0
 
-package "Open change requests — cr:approved, nature:defect" as CRS {
+package "Open change requests — cr:approved" as CRS {
   class "Issue #15" as I15 {
+    severity : blocker
+    priority : critical
+    executor : Implementer
+  }
+  class "Issue #26" as I26 {
     severity : blocker
     priority : critical
     executor : Implementer
@@ -551,6 +553,16 @@ package "Open change requests — cr:approved, nature:defect" as CRS {
     priority : high
     executor : Tester
   }
+  class "Issue #27" as I27 {
+    severity : major
+    priority : high
+    executor : Implementer
+  }
+  class "Issue #28" as I28 {
+    severity : major
+    priority : high
+    executor : Tester
+  }
   class "Issue #20" as I20 {
     severity : minor
     priority : low
@@ -558,21 +570,18 @@ package "Open change requests — cr:approved, nature:defect" as CRS {
   }
 }
 
-package "Open, cr:logged — not yet dispositioned" as LOG {
-  class "Issue #26" as I26 {
-    label : integration-blocked
-    severity : blocker
-    raised by : Integrator, Elaboration E-3
-    records : PR #24 CHANGES_REQUESTED
-  }
-}
-
-package "Open self-audit process defects — process-defect, not change requests" as SA {
+package "Open self-audit process defects — not change requests" as SA {
   class "Issues #9, #14" as I914 {
     roles : Reviewer, Code Reviewer
   }
   class "Issues #21, #22, #23, #25" as I2125 {
     roles : Reviewer, Implementer, Code Reviewer
+  }
+  class "Issues #29, #30" as I2930 {
+    roles : Reviewer
+  }
+  class "Issues #31, #32" as I3132 {
+    roles : Implementer, Code Reviewer
   }
 }
 
@@ -580,17 +589,17 @@ package "Closed — cr:complete" as CL {
   class "Issue #4" as I4 {
     verification : the migration applies on a fresh
     PostgreSQL 18 and the two unique indexes fire
-    (Issues #17, #19; PR #11 merged)
   }
 }
 
 class "SCM issue tracker — the only defect ledger" as LEDGER {
-  live read : 17 issues — 16 open, 1 closed
-  read : at this iteration, 2026-12-20
+  live read : 23 issues — 22 open, 1 closed
+  read : at this iteration, 2026-12-21
   priority owner : Change Control Manager
 }
 
 I15 --> LEDGER
+I26 --> LEDGER
 I8 --> LEDGER
 I18 --> LEDGER
 I5 --> LEDGER
@@ -598,10 +607,13 @@ I6 --> LEDGER
 I7 --> LEDGER
 I17 --> LEDGER
 I19 --> LEDGER
+I27 --> LEDGER
+I28 --> LEDGER
 I20 --> LEDGER
-I26 --> LEDGER
 I914 --> LEDGER
 I2125 --> LEDGER
+I2930 --> LEDGER
+I3132 --> LEDGER
 I4 --> LEDGER
 
 note bottom of LEDGER
