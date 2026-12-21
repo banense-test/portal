@@ -1446,6 +1446,85 @@ end note
 
 **Version policy.** Re-read: `.NET 10`, `PostgreSQL 18` major pinned — unchanged. The three libraries the mechanisms resolve to are unchanged: `Microsoft.AspNetCore.Authentication.OpenIdConnect` 10.0.0, `System.DirectoryServices.Protocols` 10.0.0, `Npgsql` 10.0.0, each resolved against the registry inside the .NET 10 pin, none governed by a policy pin, none moved.
 
+### Construction governance record — C-2 architecture refinement
+
+```plantuml
+@startuml
+title Portal — Construction iteration C-2: architecture governance record
+
+skinparam componentStyle rectangle
+
+package "Steward review registered" as SR {
+  component "R014 -> COMP-001 (Derives)\nsteward review of the changed COMP-001 end" as EDGE
+  component "COMP-001 as it now stands\npages + clocking page-level script\n(CON-012, AC-005) + HR report page\nexport control (UC-009)" as C001
+}
+
+package "Change-request concurrence" as CR {
+  component "Open ledger: no change request carries\nneeds-architect-review" as NONE
+}
+
+package "Refinement findings by class" as RF {
+  component "Minor-local: none new at the C-1 ref\nno bypassed interface, no cross-layer\ndependency, no added subsystem coupling" as MIN
+  component "Major-flagged: none" as MAJ
+}
+
+package "Open architectural items carried" as OPEN {
+  component "INT-005 refusal contract row\n— Designer" as O1
+  component "API-001 contract row: the 401 answer\nfor the SS-01 refusal — Designer" as O2
+  component "PR #39 build structure:\ngithub/workflows/ci.yml duplicate\n— Integrator" as O3
+  component "COMP-003, COMP-005, COMP-009\nno code yet — Construction C-2, C-3" as O4
+}
+
+EDGE --> C001 : reviewed against the changed end
+NONE --> CR
+MIN --> RF
+MAJ --> RF
+O1 --> OPEN
+O2 --> OPEN
+O3 --> OPEN
+O4 --> OPEN
+
+note bottom of EDGE
+  The derivation rests on COMP-001's composition root. The C-1 additions inside
+  the component — the clocking page's page-level script and the HR report page's
+  export control — enter through the application interfaces and bind no
+  implementation, so the component the edge derives to is the component the
+  baseline draws. Edge holds; the suspect marker is cleared.
+end note
+note bottom of O3
+  The gate verdict on PR #39 stays changes requested on build structure — the
+  duplicate github/workflows/ci.yml is present in the iteration/C1 tree. The gate
+  re-runs on its removal; no SAD view other than the Implementation view's build
+  structure is touched.
+end note
+@enduml
+```
+
+**Steward review — `R014 → COMP-001` (Derives).** The COMP-001 end changed after the edge was re-registered: the C-1 increment added the clocking page's page-level script (CON-012, AC-005) and the HR report page's export control (UC-009) to the component's responsibility. Reviewed against the code at `iteration/C1`:
+
+| What the edge asserts | Read in the code | Holds |
+|---|---|---|
+| The three mechanism branches compose over one composition root | `src/Portal.Web/Program.cs` calls `AddIdentityModule`, `AddDirectoryModule`, `AddClockingModule`, `AddExportModule`, `MapClockingEndpoints` and the host pipeline, and reads no request | Yes |
+| The composition root is the only binding place | Each module binds its own interface through `TryAddSingleton` (`ClockingModule` binds `IClockingRepository`, `IClocking`, `ClockingPressHandler`); the clocking route and its two `Results` answers sit on the module of the component that owns them | Yes |
+| A page of COMP-001 holds no concrete repository, adapter or authorizer type | `Pages/HrClocking/Report.cshtml.cs` takes `IClockingExport` and `IAuthorisation` by constructor; `Pages/Clocking`, `Pages/Directory` likewise; the only concrete name a page imports is `DirectoryReadUnavailableException`, caught as the declared refusal of the contract (Logical view — Refusal types across a component boundary) | Yes |
+
+The two additions stay inside COMP-001 and cross its boundary through the interfaces the Logical view already declares (`IClocking`, `IClockingExport`, `IClockingDirectory`, `IAuthorisation`). No subsystem boundary, interface operation set or mechanism moves. The derivation holds and the suspect is cleared in the trace repository.
+
+**Change-request concurrence.** No open change request carries `needs-architect-review` on the live ledger; the open set is `cr:approved` with an owner assigned by the Change Control Manager. No concurrence and no rejection emitted this iteration.
+
+**Refinement findings, by class.**
+
+| Class | Finding | Where it lands | Status |
+|---|---|---|---|
+| Minor-local | None new at the `iteration/C1` ref — no bypassed interface, no cross-layer dependency, no added coupling between subsystems | — | — |
+| Major-flagged | None — no subsystem boundary, mechanism or layering is violated; no Elaboration-baseline departure to raise | — | — |
+
+**Baseline gate.** The verdict on `PR #39` (`iteration/C1` → `main`) stands as recorded in the Quality section: changes requested on build structure, the duplicate `github/workflows/ci.yml` being present in the `iteration/C1` tree. The gate re-runs on its removal; the C-1 productive code conforms on every view.
+
+**Open architectural items carried.** `INT-005`'s refusal contract row and `API-001`'s 401 answer (Designer); the `github/workflows/ci.yml` duplicate on `PR #39` (Integrator); COMP-003, COMP-005 and COMP-009 unbuilt (Construction C-2 and C-3).
+
+**Version policy.** Re-read: `.NET 10` and the `PostgreSQL 18` major pinned — unchanged. The three mechanism libraries are unchanged: `Microsoft.AspNetCore.Authentication.OpenIdConnect` 10.0.0, `System.DirectoryServices.Protocols` 10.0.0, `Npgsql` 10.0.0, each resolved inside the .NET 10 pin, none governed by a policy pin, none moved.
+
 ## Traceability
 | Element | Traces From | Link Type | Traces To |
 |---|---|---|---|
