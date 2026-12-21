@@ -127,7 +127,6 @@ Sections map to tasks, not to screens or to the software's internal parts. Each 
 | get a quick answer to a common question | FAQ and Support |
 
 ## Getting Started
-
 ### Before you start
 
 | You need | Why | Source |
@@ -187,6 +186,9 @@ The clocking card is the first screen after sign-in. What it shows, and why, is 
 | Screen | Who sees it | What you do there | Documented in |
 |---|---|---|---|
 | Clocking card (Home) | Employee, HR Administrator | press the one clocking button; read your current month | Clock in and clock out |
+| News | Employee, HR Administrator | read the news list, filter by category | Read the internal news |
+| News — HR | HR Administrator | see published and unpublished items; edit, unpublish, feature | News items as HR Administrator |
+| News form | HR Administrator | publish one item; edit a published item | News items as HR Administrator |
 | Directory | Employee, HR Administrator | search colleagues, filter by worker category | Search the employee directory |
 | Clocking report | HR Administrator | see the month, export the CSV | Export the monthly clocking CSV |
 | Session ended | anyone whose sign-in expired | sign in again | Session ended — below |
@@ -200,10 +202,10 @@ The sidebar carries your entries. The HR Administrator entries appear below a ro
 |---|---|---|
 | Home | the clocking card | everyone |
 | Clock In/Out | the clocking card | everyone |
-| News | the news list — not in this build | everyone |
+| News | the news list | everyone |
 | Directory | the directory search | everyone |
 | Worker categories | the directory with the category control — not in this build | HR Administrator |
-| Publish news | the news form — not in this build | HR Administrator |
+| Publish news | the HR news list and the publish form | HR Administrator |
 | Clocking report | the month's clockings and "Export CSV" | HR Administrator |
 
 ### Two things that can interrupt you
