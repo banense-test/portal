@@ -1,6 +1,6 @@
 ## Document Control
 - Phase: Elaboration
-- Status: Draft — Elaboration iteration 3 current plan; Construction schedule baselined in the Coarse Roadmap
+- Status: Draft — Elaboration iteration 4 current plan; Construction schedule baselined in the Coarse Roadmap
 - Milestone Target: Lifecycle Architecture (LCA)
 ## Iteration Objectives
 **Elaboration, iteration 3 — the convergence iteration.** The LCA milestone review at the E-2 close returned **Not Accepted** on EC-30, EC-41 and EC-42: the three approved architectural mechanism vehicles are held on one composition root by Issue #15, the build at the head carries no architectural mechanism, and the wire, script and export paths carry no executed verdict. E-2 closed the design gap (R013's avoid stage landed, EC-33) recorded the Architecture Baseline Gate's verdict accepted on the E-2 close vehicle `PR #16` (EC-36), and closed the five Code Reviewer Majors (EC-39). E-3 exists to close the remaining gap by execution: it opens no scope and cuts none, and it is an iteration the roadmap did not plan.
