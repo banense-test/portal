@@ -1729,6 +1729,28 @@ The executed evidence state and the per-case verdicts are the **Test Evaluation 
 
 **Bound to later iterations, not verified here.** AC-001, AC-002 and AC-003 stay bound to Construction C-1 and C-2 and verified in Transition T-1; AC-004 to Transition T-1; AC-005's mechanism is composed and its client half is not exercised — it carries into the next Elaboration iteration with EC-31's wording intact.
 
+### Elaboration iteration 4 — test results
+
+The executed evidence state and the per-case verdicts are the **Test Evaluation Summary's Test Summary section's** and the **Test Case artifact's** record; this block cites them and restates no count, no pass and no fail of its own. What this block states is what that evidence means for the iteration.
+
+| Signal | Observation | What it says about the iteration |
+|---|---|---|
+| Architecture Test Execution, this iteration | The per-case verdicts are the Test Case artifact's record, read at CI run 50773104620 on `iteration/E3` at a67c82ca — the merged iteration branch, the first execution on a ref that carries the composition | The execution ran on the merged iteration branch and not on the head of `main`. A verdict on an iteration branch is not a result on the head |
+| TC-056 — the failing case E-3 raised | Moved from Fail to Pass — **Issue #27 closed `cr:complete`** on its verification row (the HR report page refuses every malformed month reference inline) | The one fail the E-3 execution produced is closed on its own evidence |
+| TC-057 — the one failing case now | **Issue #34** approved `priority:medium`, executor Test Designer — the case's designed expectation presumes a default month the UC-009 A8 refusal forbids | The Fail is recorded against the case design, not the implementation; no production code change is implied and no release is held |
+| **Issue #35** — three AC-005 client boundaries | approved `priority:high`, executor Tester — a 401 session expiry inside the hold, a held press under the next employee's session, a client timestamp away from the server's clock | The script harness executes the page script and does not yet drive these three; a defect on any of them would ship green |
+| **Issue #28** — designed boundaries | Still open — the assertion each of the named cases needs to reach its verdict | A designed boundary with no assertion cannot fail |
+| Build of `.github/workflows/ci.yml` at the head of `main` | Cited from the Risk List's R011 row, the observation's owner — not restated here | A green run that carries no architectural mechanism is not a result for any Test Case. The condition that a run must describe the then-head is R011's |
+| Iteration-close pull request | PR #33 (`iteration/E3` → `main`) is open; PR #24 is merged into `iteration/E3` | The composition reached the iteration branch; the head carries no architectural mechanism, so no executed result exists there |
+| SCM issue tracker, all states | The registry the Change Request artifact publishes: #26 and #27 closed; #35, #34 and #28 approved and open; #5, #6, #7, #8, #15, #17, #18, #19, #20 open; the self-audit process defects triaged as non-CRs | Priority is the Change Control Manager's; the live state machine is the tracker |
+| Test Evaluation Summary — mission verdict | MISSION NOT YET MET | No merged ref carries the mechanisms; the Test Summary is the subject of the open finding Test Evaluation Summary#F9 |
+
+**What the iteration established about testability.** Nothing new — the Testability basis stands. What it established is that the composition can merge over one composition root and run green there, and that the regression set re-runs with no case that had passed at the E-3 execution having regressed: the risk the composition root carried (R014) is now measured by execution on the iteration branch rather than by a code review alone. What it did not establish is a result on the head of `main`, because the iteration-close pull request is open.
+
+**The Test Summary has not been restated over this iteration's execution.** Test Evaluation Summary#F9 (Minor, contained-defect, occurrence 2, owner Test Manager) stands open in the findings ledger at this assessment: the Test Summary and Defects and Incidents still carry the E-3 execution surface and the E-3 tracker read. EC-31's second half turns on this and does not read met until the Test Manager's next turn restates it — the Test Case artifact, the owner of the per-case verdicts, records this iteration's execution.
+
+**Bound to later iterations, not verified here.** AC-001, AC-002 and AC-003 stay bound to Construction C-1 and C-2 and verified in Transition T-1; AC-004 to Transition T-1; AC-005's mechanism is composed over one composition root and its client half executes on the iteration branch — it carries into the next Elaboration iteration with EC-31's wording intact.
+
 ## External Changes
 **No change request was raised this iteration.** No Change Request artifact exists in the project; the Change Control Manager's work item records its absence rather than an omission. Every open change request is therefore zero, and there is no N+1 adjustment to schedule from one.
 
