@@ -2739,6 +2739,28 @@ end note
 
 **Upstream declarations that did not move.** `business-process-led = false` and `real-time-system = false` stand; the Business Process Analyst and the Capsule Designer took no turn. The OPTIONAL artifacts whose triggers did not fire stay omitted. The version policy (.NET 10, PostgreSQL 18 major pinned, current Chrome and Edge) stands. The declared scope, the eleven use cases and the five acceptance criteria are unchanged: no use case was cut, deferred or added, and no agent role was added.
 
+### Construction iteration 2 — external changes
+
+**The CCB dispositioned this iteration's change requests and raised two to `priority:critical`.** Every open change request is an N+1 adjustment for its Owner role; the ledger is the Change Request artifact and the live state machine is the SCM issue tracker.
+
+| Issue | Owner role | Priority | Change required | N+1 adjustment it forces |
+|---|---|---|---|---|
+| #44 | Implementer | critical | Remove the dead-path `github/workflows/ci.yml` and its `github/` directory from `iteration/C1` — the one remediation the Iteration Baseline Review names; where the SCM tool surface expresses no deletion, record the refusal on the Issue | **The first work item of the next iteration's Implementation line.** Nothing merges before it: it holds `PR #39`, the C-1 baseline tag and the head-of-`main` build run |
+| #45 | Implementer | critical | Build the Construction C-2 increment on a branch of its own — UC-002..UC-006 to the declared contract: the closed news-category list of CON-021, the at-most-one-featured invariant of CON-003, the audit row per publish, edit and unpublish of NFR-003, the HR-only authorization of NFR-005 | **The whole planned increment is absent and no other work this iteration closes the milestone.** It is the next iteration's Implementation work beside #44 |
+| #40, #41, #35, #28, #15, #18, #17, #19, #20 | Tester, Implementer | high / medium / low | Carried forward: the Madrid month boundary, the 401 harness scenario, the three AC-005 client boundaries, the designed boundaries with no assertion, the rebase over one composition root, the explicit failure when the store is absent, the store invariants that must fire, the clocking guard's branches, the branch name | Each is the Tester's or Implementer's next turn; none closes until an execution reads it on the head |
+
+**Issue #34 is closed `cr:complete`** — TC-057 restated to the declared UC-009 A8 refusal and reaching Pass at CI run 50816295162. **No CR was deferred and none rejected this iteration**: #44 holds the iteration-close merge and its remediation is a single file removal, and #45 is the iteration's own declared increment — deferring it would cut declared scope (CON-016). The closure guard closed none: `PR #39` is open with review state `CHANGES_REQUESTED`, PRs #12, #13 and #10 stand open on `iteration/E2`, and PRs #1, #2 and #3 stand open on `iteration/E1`.
+
+**The self-audit process defects the tracker carries are not change requests**, and the CCB minted no CR from them. Issue #44 was not a self-audit record but the Integrator's integration-blocker record, promoted to the CR registry in the same series and dispositioned as above.
+
+**What moved outside the baseline, and it is not a scope change.** Two facts of observable state, each carried by the risk it belongs to rather than by a change request: the duplicate pipeline file stands **emptied on `PR #39` and not deleted**, so the second pipeline definition is still in the tree and the pull request did not merge (R015, High, its avoid stage unexecuted); and the C-2 increment is on no ref at all (R007 at High on the spend that has not passed a milestone, and the executed evidence state recorded by the Test Evaluation Summary). Neither changes a declared requirement or constraint.
+
+**No stakeholder answer changed the baseline during the iteration.** Nineteen human interactions were recorded as taken; the measured waiting time for them is 0:00:00 of queue time. The one pending stakeholder act is the IOC confirmation gate at Gate C, which follows this assessment — asked and withheld at the Construction C-1 close, and re-asked once after a satisfactory review.
+
+**No finding changed the declared scope.** Every finding open at this close is a correction inside the baseline or a trace registration — use Case Model#F7, Design Model#F7, Software Architecture Document#F7, Test Case#F3 (the trace-stewardship class), Implementation Model#F1 and Implementation Model#F2 (the unmerged iteration and the six stale vehicles), and the Minor records the ledger names. None names a scope change.
+
+**Upstream declarations that did not move.** `business-process-led = false` and `real-time-system = false` stand; the Business Process Analyst and the Capsule Designer took no turn. The OPTIONAL artifacts whose triggers did not fire stay omitted. The version policy (.NET 10, PostgreSQL 18 major pinned, current Chrome and Edge) stands. The declared scope, the eleven use cases and the five acceptance criteria are unchanged: no use case was cut, deferred or added, and no agent role was added.
+
 ## Rework Required
 The findings open at each iteration's close, as recorded, listed against their owners. Closure is the recording lens's act in the milestone review that follows each record; a record here states facts, not verdicts.
 
