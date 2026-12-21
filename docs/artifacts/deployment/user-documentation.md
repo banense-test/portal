@@ -926,6 +926,80 @@ end note
 
 **Two closed lists are enforced in the store.** `ck_news_item_category` accepts General, HR, IT and Events; `ck_worker_category_link_category` accepts Full-time, Part-time, Contractor and Intern. A fifth value in either is refused by the database, so no configuration and no screen can add one (CON-005, CON-021).
 
+### Monitoring and maintenance
+
+```plantuml
+@startuml
+title Routine operations of the portal — who does what, and when
+
+|Infrastructure|
+start
+:Keeps the application host and the PostgreSQL 18 instance running
+inside the operating window — Mon-Fri 07:00-19:00 Europe/Madrid (NFR-002);
+:Backs up and restores the PostgreSQL instance with the existing
+server-backup practice (CON-020 — not a deliverable of this project);
+:Applies a schema script when a release ships one, in order,
+before the new application version starts;
+:Leaves Active Directory and Keycloak unchanged — the portal is
+only a client of each (CON-006, CON-014);
+
+|HR Administrator|
+:Uses the portal during the working day —
+reads the month's clockings, exports the CSV at month end,
+publishes and corrects the internal news;
+note right
+  The export is HR-initiated. Nothing runs on a schedule:
+  there is no nightly job, no automatic e-mail, no
+  automatic export and no automatic featuring rule
+  (Process view of the SAD, CON-003).
+end note
+:Checks the exported file for empty ClockOut cells —
+each one is a day with an incomplete clocking;
+:Handles each incident by the process HR owns — the portal
+records clockings, it does not record absences or leave;
+
+|Employee|
+:Clocks in and out from the clocking card;
+:Reads the news list;
+:Reports a missed clocking to HR — there is no
+self-service correction screen for employees (CON-002);
+
+|Infrastructure|
+:Reads the audit records directly from the database when
+compliance asks — there is no audit screen in the portal (NFR-003);
+stop
+@enduml
+```
+
+**Operating window.** The portal is expected to be available Monday to Friday, 07:00–19:00 Europe/Madrid, with fault tolerance inside the corporate network. 24/7 operation is not required (NFR-002). Plan maintenance outside that window where you can.
+
+**What to watch.**
+
+| Signal | Where | What it means |
+|---|---|---|
+| The portal answers on the internal HTTPS endpoint | the endpoint | if it does not, the application is down or misconfigured — read the application log |
+| Sign-in redirects to Keycloak and returns | the browser | the OIDC values (`Portal:Identity:Issuer`, `ClientId`, `ClientSecret`) or the network path to Keycloak are wrong |
+| The Directory or the News page shows a no-connection message | the browser | the LDAP path, the bind credential or the base DN is wrong, or Active Directory is unreachable |
+| The Clocking report or the export shows a no-connection message | the browser | Active Directory could not be reached to resolve full names — no partial file is produced |
+| A user reports an HR screen is missing | the browser | their account is not in the HR AD group, or `Portal:Identity:HrGroupClaimValue` does not match the claim |
+| A news save is refused as a bad category | the browser | the submitted category is not one of the four declared values — `ck_news_item_category` refuses it (CON-021) |
+| The news list shows no banner | the browser | no item is featured — a valid state HR leaves deliberately (CON-003), not a fault |
+| Two items appear featured at once | the news list | a defect — the store holds `ux_news_item_featured`, so report it; do not clear a flag by hand in the database |
+| The database refuses a write | the application log | a store constraint fired — a rule of the day (CON-001), the featured invariant (CON-003), a privilege the `portal_app` role does not hold |
+
+**The operating constraints you must keep.**
+
+- **Access is reachable from the internal network only.** There is one publication surface and no external endpoint (NFR-007). Do not publish the portal outside the corporate network.
+- **The portal writes nothing to Active Directory and nothing to Keycloak.** It needs a read-only bind account and no directory change (CON-006, CON-014).
+- **Do not change rows by hand to fix data.** A clocking is corrected or inserted by HR through the portal, which records who, when, the previous value and a reason; a news item is edited or unpublished by HR through the portal, which records who and when (NFR-003). The `portal_app` role itself cannot update or delete a clocking row or an audit row — a manual change as a privileged user bypasses the audit trail the compliance record depends on (CON-002, NFR-003).
+- **The audit records are read directly from the database.** There is no audit screen and none is built (NFR-003). Read `TBL-004 audit_record`; each row names its subject. The five event values are `NewsPublished`, `NewsEdited`, `NewsUnpublished`, `CategoryChanged` and `ClockingCorrected`.
+- **The application role cannot delete.** `portal_app` holds no DELETE privilege on `news_item`; a news item is hidden, never removed (CON-004). It holds DELETE on `worker_category_link` only, because clearing a category removes its one link row (CON-005).
+- **Do not import the historical Excel sheets.** The portal starts empty and records clockings from go-live (CON-018).
+
+**A later schema change.** Each migration is one numbered file under `deploy/sql/`, applied in order before the new application version starts. A schema change is applied by Infrastructure, never started by the application. `schema_migration` holds the applied versions, so a re-applied version is a no-op. Once clockings exist, a change is a new forward script — data is never dropped to undo a design mistake.
+
+**A later release.** Same path as the first install: hand over is by the team, install is by Infrastructure, the pinned majors (.NET 10, PostgreSQL 18) are checked, any new schema script is applied, the configuration values are re-confirmed, the application is restarted, and the verification table above is run again.
+
 ## FAQ and Support
 
 ### Frequently asked questions
