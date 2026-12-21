@@ -530,23 +530,37 @@ Ten closed at Construction I1 — Vision#F2, Use-Case Model#F6, Design Model#F6,
 
 <!-- review: Construction I2 — Code Review (iteration PRs) -->
 
-**Queue (S1):** zero branches carry `ready-for-review`; seven open PRs read from SCM. Six are the stale Elaboration vehicles (#1, #2, #3 → iteration/E1; #10, #12, #13 → iteration/E2) — the Review Record carries Implementation Model#F2 ordering their owners to close them **without merging**; this pass joins that order and emits no verdict on them. The seventh, **PR #39 (`iteration/C1` → `main`)**, is the iteration-close vehicle the stakeholder gate named ("EC-62 and EC-63 Not met behind the open iteration-close pull request PR #39") — it joins the queue on that order. CI green at the head (run 50843845889, `.github/workflows/ci.yml`, success, 766a61b2) — not the CI-red gate; the blocker is the standing CHANGES_REQUESTED.
+**Queue (S1):** the six stale Elaboration vehicles (#1, #2, #3 → iteration/E1; #10, #12, #13 → iteration/E2) — Implementation Model#F2 orders them closed without merging; no verdict on them. PR #39 (`iteration/C1` → `main`) is the iteration-close vehicle the stakeholder gate named ("EC-62 and EC-63 Not met behind the open iteration-close pull request PR #39") — it joins the queue on that order. CI green at the head (run 50843845889, `.github/workflows/ci.yml`, success, 766a61b2) — the blocker is the standing CHANGES_REQUESTED.
 
-**S_RECONCILE at entry: 2 prior records, both now Resolved.**
-`Implementation Model#F10` (occurrence 2, Minor — the clocking POST answering 5xx on the SS-01 refusal): verified on the integration line `iteration/C1` — `src/Portal.Api/Clocking/ClockingPressHandler.cs` (sha f9509e4c) carries `AnswerAsync` catching `UnauthenticatedCallerException` → 401 with `SessionEndedMessage` ("Your session ended. Sign in again — the clocking was not recorded."), and `src/Portal.Web/Composition/ClockingModule.cs` (sha bbf7d0fb) delegates `MapClockingEndpoints` to `handler.AnswerAsync`. CI green at the head (run 50843845889, 766a61b2). `Implementation Model#F11` (Info — the "SS-01: " prefix in employee copy): verified at the same shas — the prefix is stripped from the employee copy; it survives only in the contract comment and in the white-box assertion (`DoesNotContain("SS-01")`).
+**S_RECONCILE — 2 prior records, both Resolved:**
+- Implementation Model#F10 (occ 2): `AnswerAsync` catches `UnauthenticatedCallerException` → 401 with the session-ended notice; `ClockingModule.MapClockingEndpoints` delegates to `AnswerAsync` — shas f9509e4c / bbf7d0fb on `iteration/C1`, CI green (run 50843845889).
+- Implementation Model#F11: `SessionEndedMessage` carries no "SS-01:" prefix; the white-box assertion is `DoesNotContain("SS-01")` — sha f9509e4c.
 
 **[EXIT] S_RECONCILE complete: closed=2 (F10, F11), deferred=0, rejected=0, left-open=0. TOTAL: 2 of 2.**
 
-**S2 per-module inspection (SAD Implementation View), PR #39 — 10 of 10 modules:**
+**S2 per-module inspection, PR #39 — 10 of 10 modules:**
 
-[PROGRESS] PR #39 module `github/workflows/ci.yml` (1/10): findings=1 — FAIL (build structure).
-[PROGRESS] PR #39 modules `src/Portal.Api/Clocking` (2/10), `src/Portal.Domain/Clocking` (3/10), `src/Portal.Web/Composition` (4/10), `Pages/Clocking` (5/10), `Pages/Directory` (6/10), `Pages/HrClocking/Report` (7/10), `Pages/Index` (8/10), `tests/Portal.Tests/Unit` (9/10), `tests/Portal.web.Tests` (10/10): findings=0 each — PASS.
+[PROGRESS] PR #39 module `github/workflows/ci.yml` (1/10): findings=1 — FAIL (build structure): a second pipeline copy at the dead path, already diverged; the Architect gate's one-remediation never executed; convergent with open Implementation Model#F1 (Reviewer lens, Major); this lens restates the verdict.
 
-Conformance evidence per module: `ClockingPressHandler.AnswerAsync` answers the API-001 table verbatim (400 malformed / 401 SS-01 / 409 CON-001 / 200 with the recorded row) translated inside COMP-002's own area; `ClockingDay.IsCalendarMonth` (UC-009 A8, UC-010 A6) is the shared domain guard, the page-local `IsMonthInRange` gone; `ClockingModule.MapClockingEndpoints` carries the route and the two Results answers only, `Program.cs` untouched — the composition-root rule holds; CLS-002's export entry matches the boundary table (INT-001, INT-004, INT-003) with both inline refusals (UC-009 A7/A8) plus the SS-01 state that reads and writes nothing; CLS-004's SS-01 state reads nothing and caches nothing; CLS-007 separates SS-01 from the SS-02 HR-only refusal, one message per answer; the landing redirect to `/Clocking` matches the navigation map (AC-004); dual coverage with store evidence on every refusal branch (`RowCount == 0` / `spy.Calls == 0`), the 401 path's white-box tests present; every changed file inside `src/` + `tests/` (build tree `src/` + `tests/`); trailer `Implements: UC-001, UC-007, UC-009`.
+[PROGRESS] modules 2..10 (`src/Portal.Api/Clocking`, `src/Portal.Domain/Clocking`, `src/Portal.Web/Composition`, `Pages/Clocking`, `Pages/Directory`, `Pages/HrClocking/Report`, `Pages/Index`, `tests/Portal.Tests/Unit`, `tests/Portal.Web.Tests`): findings=0 each — PASS.
 
-**The single failing module:** `github/workflows/ci.yml` — a second copy of the declared pipeline at the dead path (no leading dot), already diverged in content; the exact defect the Software Architect's one-remediation named and never executed. This lens restates the blocker in its terminal disposition — it does not approve over an open CHANGES_REQUESTED state, and it does not duplicate the ledger row: **Implementation Model#F1** (Reviewer lens, open Major, criterion `exit-criterion-unmet` / build-structure design-divergence) carries the defect, with its owner (Implementer + Integrator) and the same single remediation.
+**Conformance evidence per module:**
+- M2: `AnswerAsync` answers the API-001 table verbatim (400/401/409/200); refusals translated in COMP-002's own area.
+- M3: `ClockingDay.IsCalendarMonth` (UC-009 A8, UC-010 A6) is the shared domain guard; the page-local `IsMonthInRange` gone.
+- M4: `MapClockingEndpoints` carries the route and the two Results answers only; `Program.cs` untouched — composition-root rule holds.
+- M5: CLS-002's export entry per the boundary table (INT-001, INT-004, INT-003) with both inline refusals (UC-009 A7/A8); the SS-01 state reads and writes nothing.
+- M6: CLS-004's SS-01 state reads and caches nothing.
+- M7: CLS-007 separates SS-01 from the SS-02 HR-only refusal, one message per answer.
+- M8: the landing redirect to `/Clocking` (AC-004).
+- M9: dual coverage with store evidence on every refusal branch; the 401 white-box tests present.
+- M10: the landing route asserted.
+- Build tree: every changed file inside `src/` + `tests/`; trailer `Implements: UC-001, UC-007, UC-009`.
 
-**Defect distribution of this pass:** 0 Critical, 0 new Major/minor/Info recorded by this lens; 0 prior records left open (2 resolved at entry); 1 standing blocker restated on the queue's only PR, carried by the ledger.
+**The single failing module:** `github/workflows/ci.yml` — a second copy at the dead path, diverged; convergent with open Implementation Model#F1 (Reviewer lens, Major). This lens restates the blocker instead of approving over the open verdict.
+
+**Defect distribution:** 0 Critical, 0 new records from this lens; 0 prior records left open (2 resolved at entry); 1 standing Major restated through its ledger row.
+
+**Terminal disposition:** REQUEST CHANGES (review 6444229946) — the one build-structure blocker restated; everything else re-read and conformant; the gate re-runs as soon as the dead-path copy is deleted.
 
 ```plantuml
 @startuml
@@ -558,7 +572,7 @@ object "PR #39 - iteration/C1 -> main\nUC-001, UC-007, UC-009" as P39 {
   base = iteration close to main - correct
   disposition = REQUEST CHANGES
 }
-object "M1 github/workflows/workflows ci.yml (dead path)\nbuild definition" as M1 {
+object "M1 github/workflows/ci.yml (dead path)\nbuild definition" as M1 {
   state = FAIL - second copy at the dead path
   criterion = design-divergence (Major)
 }
@@ -585,32 +599,30 @@ object "M7 Pages/HrClocking/Report\nCLS-007" as M7 {
   note = SS-01 split from the HR-only refusal
 }
 object "M8 Pages/Index\nlanding redirect" as M8 {
-  state = state = PASS
+  state = PASS
 }
 object "M9 tests/Portal.Tests/Unit\ndual coverage" as M9 {
   state = PASS
+  note = store evidence on every refusal branch
 }
 object "M10 tests/Portal.Web.Tests\nlanding route" as M10 {
   state = PASS
 }
 object "Implementation Model#F1\nReviewer lens, open Major\nowner: Implementer + Integrator" as F1 {
   defect = the same build-structure defect
-  remediation = delete github/ and its ci.yml;
-  keep .github/workflows/ci.yml sole
+  remediation = delete github/ and its ci.yml; keep .github/workflows/ci.yml sole
 }
 
 P39 --> M1 : the one failing module
 M1 --> F1 : convergent record
 note bottom of F1
-  One logical defect, one ledger row; this lens restates
+  One logical defect, one ledger row - this lens restates
   the blocker instead of approving over an open verdict.
   The gate re-runs after the dead-path copy is deleted.
 end note
 
 @enduml
 ```
-
-**Terminal disposition:** REQUEST CHANGES (review 6444229946) — the one build-structure blocker restated, everything else re-read and conformant; the gate re-runs as soon as the dead-path copy is deleted.
 
 ## Resolutions and Actions
 ### Reviewer lens
