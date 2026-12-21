@@ -764,6 +764,95 @@ endlegend
 @enduml
 ```
 
+### Construction iteration 2 — the four phase objectives
+
+Judged against the exit criteria this iteration's plan carried (EC-62..EC-81) and the Test Evaluation Summary. A criterion is judged on its own evidence — the artifact section or observation named beside it. Where a criterion turns on a per-case verdict or on the executed evidence state, this record cites its owner — the Test Case artifact and the Test Evaluation Summary's Test Summary section — and restates no count of its own. The findings the ledger carries open at this assessment are listed in Rework Required; their closure is the recording lens's act in the milestone review that follows this record.
+
+| Phase objective | Outcome | Basis |
+|---|---|---|
+| Complete Component Development | **Not met** | The C-1 increment is not on the head of `main`: `PR #39` (`iteration/C1` → `main`) is open, its one remediation the deletion of the duplicate `github/workflows/ci.yml` standing emptied and not deleted (Issue #44). The C-2 increment did not exist: the news family UC-002..UC-006 is on no ref — no news component, no news page, no news suite, no audit writer (Issue #45, approved `priority:critical`, executor Implementer) — EC-64, EC-75 |
+| Perform Testing | **Not met** | No executed verdict is read on the head of `main`, and the Test Evaluation Summary records **MISSION NOT MET for Construction iteration 2**. The assertions Issues #17, #19, #28, #35, #40 and #41 name still carry no executed verdict and Issue #18's silent return stands — EC-65, EC-76. Every change request the iteration raised or carried is dispositioned by the Change Control Manager — EC-77 met |
+| Prepare Documentation | **Met** | User Documentation covers the screens the portal delivers for the two declared actors (NFR-009) — the clocking page with current-month history, the directory search, the HR monthly export; no screen the declared exclusions forbid. The requirements baseline stands: UC-001..UC-011 trace 1:1 to FR-001..FR-011 |
+| Ready for Deployment | **Not met** | EC-62 and EC-63: the one remediation the Iteration Baseline Review named on `PR #39` is not executed, the pull request is not merged onto `main` and no baseline is tagged. The build observation at the head of `main` is this register's R011 row's — read live this close at run 50854079421 on commit f119910b, success |
+
+**The iteration's own objectives, against the exit criteria it carried.**
+
+| # | Objective | Outcome | Evidence |
+|---|---|---|---|
+| O1 | The one remediation the Iteration Baseline Review named on the iteration-close pull request is executed and the pull request merged — R015's avoid stage | **Not met — variance T** | The Iteration Baseline Review's verdict on `PR #39` stands at **changes requested on build structure**: the duplicate `github/workflows/ci.yml` is now an **empty file at the dead path — emptied, not deleted**, so a second pipeline definition is still in the tree; the Code Reviewer re-read the pull request and re-emitted REQUEST CHANGES on it. The pull request is not merged and no baseline is tagged — EC-62, EC-63 |
+| O2 | UC-001, UC-007 and UC-009 are implemented, integrated and tested end to end **on the head of `main`** | **Not met — variance T** | `PR #39` is open, so the increment stays on `iteration/C1`; the head of `main` carries the E-4 composition only. `iteration/C1` read live this iteration is run 50843845889 at 766a61b2, success — a later head than the run first read, with nothing having regressed on that movement — EC-64 |
+| O3 | The three architecturally significant paths carry executed results **on the head** against the CON-017 stand-ins, and the assertions the gap issues name are executed | **Not met — variance T** | No verdict is read on the head of `main`. R016's avoid stage did not execute: Issue #18's silent return stands, and the assertions Issues #17, #19, #28, #35, #40 and #41 name reach no executed verdict — EC-65, EC-76. The per-case verdicts and the evidence state are the Test Case artifact's and the Test Evaluation Summary's record, which own them and are not restated here |
+| O4 | The news family — UC-002, UC-003, UC-004, UC-005, UC-006 — is implemented, integrated and tested end to end | **Not met — variance T** | The news family is on no ref: the Test Evaluation Summary's live read records no run and no commit on the C-2 branch, and Issue #45 — approved by the CCB, `priority:critical`, executor Implementer — names the absent COMP-005 News Service, the absent `news_item` and `audit_record` repositories, the absent employee news view and HR news pages, and the absent news suite — EC-75 |
+| O5 | The seven trace links awaiting a steward's review are cleared by their stewards | **Met** | The trace tree read at this assessment returns all seven with no SUSPECT marker: `SEQ-001 → UC-001`, `R014 → UC-001`, `R014 → UC-007`, `TC-057 → UC-009` and `TC-057 → UC-010` (System Analyst), `TC-057 → CLS-007` (Designer) and `R014 → COMP-001` (Software Architect) — EC-73. Use-Case Model#F7, Design Model#F7, Software Architecture Document#F7 and Test Case#F3 carry the records; their closure is the Reviewer lens's act |
+| O6 | The six stale Elaboration vehicle pull requests are closed without merging, so the open-PR surface reads as the truth | **Not met — variance T** | The Change Request ledger's closure guard read live this iteration returns 13 pull requests: `PR #39` open, `PR #37`, `PR #36`, `PR #33`, `PR #24`, `PR #16` and `PR #11` closed; `PR #13`, `PR #12` and `PR #10` still open on `iteration/E2` and `PR #3`, `PR #2` and `PR #1` still open on `iteration/E1` — EC-74. Issues #5 and #7 stay open on those linked pull requests |
+| O7 | The two architecture contract rows the C-1 close left unlanded are landed, and every other open finding is corrected in its artifact | **Met** | The Design Model's Interface Contracts carries the **INT-005 refusal table** and **API-001's answer handling with the 401 SS-01 translation**; Implementation Model#F10 and #F11 are resolved at the Code Reviewer's reconcile pass, verified on the file state at `iteration/C1` (run 50843845889). EC-68 met; Test Evaluation Summary#F10 stands with the Test Manager for its restatement — EC-68 |
+| O8 | The risk register is re-read against what C-2 proves and Gate C is re-asked once after a satisfactory review | **Met on the re-read; the gate follows this record** | Risk List re-read at this close: **no risk is retired** and none upgraded on a guess; R015 stands at High with its avoid stage unexecuted, R016 at Significant likewise, R011 re-read live on the run that describes the head, R008 keeping the half no result has reached (EC-78, EC-79). The IOC milestone review and Gate C follow this record — EC-81 |
+
+**Three of the four phase objectives missed, four of the eight iteration objectives missed, and the gap is two things, not eight.** O1, O2, O3 and O6 turn on the iteration-close pull request `PR #39` not merging: its one remediation — the deletion of the duplicate workflow file — did not execute, so the increment stays off the head, no executed result can be read there, and Issues #5 and #7 stay held by the stale vehicles the closure guard reads. O4 turns on the news family existing on no ref at all. O5 and O7 are met on what the iteration did land: the seven trace links cleared by their stewards, and the two Design Model architecture contract rows with the Code Reviewer's two Implementation Model records resolved.
+
+**Variance T — the duplicate workflow file was emptied, not deleted, and the iteration's own increment was never built.** Root cause, two halves. First: the Iteration Baseline Review on `PR #39` returned changes requested on build structure for a second pipeline copy at a dead path, and the remediation executed as an emptying of the file to zero bytes — the SCM tool surface expresses no deletion — so the second definition is still in the tree and the pull request still cannot merge (R015's avoid stage unexecuted). Second: the iteration's declared increment, the news family UC-002..UC-006, was not started on any branch; Issue #45 names the absent component, repositories, pages and suite. The Test Evaluation Summary's live read states it plainly — the C-2 branch carries no commit. Adjustment: **Issue #44** (approved `priority:critical`, executor Implementer) deletes `github/workflows/ci.yml` and the `github/` directory, the Software Architect re-verdicts the pull request on build structure, the Integrator merges, tags the C-1 baseline and runs the declared build at the then-head; **Issue #45** (approved `priority:critical`, executor Implementer) builds the news family to the declared contract on a branch of its own; the assertions the six issues name are the Tester's next turn. **No declared scope is cut or deferred and no agent role is added:** the remedy is another iteration of the phase carrying EC-62, EC-63, EC-64, EC-65, EC-74, EC-75 and EC-76 with their wording intact.
+
+**Variance U — the iteration measured below the base its plan was written against, and closed none of its exit criteria.** Root cause: the iteration spent its turns on the trace registrations, the contract rows and the reconcile passes, and neither blocker moved. Its measured spend is recorded here as this assessment's own observation — a per-iteration reading, not a phase actual: the closed-phase actuals the system records are **Inception (21,539,828 tokens, 1.2 h agent time, 60 min queue, 3 iterations)** and **Elaboration (95,516,963 tokens, 3.2 h agent time, 60 min queue, 4 iterations)**, and this iteration's reading is **47,589,676 tokens of agent work and 1:22:23.0881654 of agent elapsed time against 0:00:00 of stakeholder queue time** — the two clocks apart and never summed. It is quoted nowhere as a forecast base (this record, Adherence to Plan; Risk List R007 row). Adjustment: R007 stays High, and what it forces is convergence on the two blockers — one file deleted and one increment built — not another parallel track. No token cap is set (CON-016) and no declared scope is cut or deferred.
+
+**No objective was declared met on an assertion.** O1, O2, O3, O4 and O6 are recorded not met, each with the artifact or observation that decides it and the adjustment it forces. The IOC milestone is not this record's to declare — the milestone review reads this assessment and Gate C is the stakeholder's answer.
+
+```plantuml
+@startuml
+title Portal — Construction C-2 phase objectives against the plan and against the close
+
+skinparam classAttributeIconSize 0
+
+package "Iteration Plan C-2 - the four phase objectives" as PLAN {
+  class "Complete Component Development" as PO1 {
+    plan : the C-1 increment on the head and the news
+    family UC-002 to UC-006 implemented, integrated
+  }
+  class "Perform Testing" as PO2 {
+    plan : executed results on the head; the assertions
+    Issues 17, 19, 28, 35, 40 and 41 name executed
+  }
+  class "Prepare Documentation" as PO3 {
+    plan : the user documentation for what is delivered,
+    no screen the declared exclusions forbid
+  }
+  class "Ready for Deployment" as PO4 {
+    plan : the iteration-close pull request merged, its
+    baseline tagged, the declared build run at the head
+  }
+}
+
+package "Iteration Assessment C-2 - what the close records" as ASSESS {
+  class "A-O1" as AO1 {
+    recorded : Not met - Issue 44 holds PR 39 on the dead-path
+    file, Issue 45 holds the news family on no ref
+  }
+  class "A-O2" as AO2 {
+    recorded : Not met - no verdict on the head, mission verdict
+    MISSION NOT MET, the six assertions unexecuted
+  }
+  class "A-O3" as AO3 {
+    recorded : Met - the documentation stands for the
+    screens the portal delivers
+  }
+  class "A-O4" as AO4 {
+    recorded : Not met - PR 39 open, no baseline tagged
+  }
+}
+
+PO1 --> AO1 : judged against
+PO2 --> AO2 : judged against
+PO3 --> AO3 : judged against
+PO4 --> AO4 : judged against
+
+note bottom of AO1
+  Two of the four phase objectives miss and they are the two the plan put
+  first. The gap is not scope: eleven use cases stand, the requirements
+  baseline is untouched and no agent role was added. It is one file to
+  delete and one increment to build.
+end note
+@enduml
+```
+
 ## Adherence to Plan
 Fourteen of the sixteen planned work items had run when this assessment was written; items 15 and 16 — the LCO milestone review and the stakeholder confirmation gate — follow it. Twelve of the fourteen ran as the plan carried them. Two showed variance: one produced more than the plan expected for it (variance B), one exit condition held only at an earlier commit than the head of the branch (variance A).
 
