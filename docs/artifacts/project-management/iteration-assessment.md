@@ -1385,6 +1385,77 @@ Twenty-two of the twenty-five planned work items had run when this assessment wa
 
 **What the surface says — and what it forces on the forecast.** Fourteen artifacts and 1,470,541 characters against thirteen artifacts and 1,265,261 characters at the Elaboration close: the iteration added one artifact (User Documentation, a CORE artifact of this phase) and grew the live surface by a fifth while closing two of its eleven exit criteria. Its token spend — 71,406,311 for one iteration — sits above the whole Elaboration phase actual (95,516,963 over four iterations is only a third larger, for four iterations' work) and bought a green run on the iteration branch that did not reach the head. That is R007, standing High: the Construction phase is open, its milestone has not passed, and the exit criteria that require the head are untouched. The figure is a per-iteration observation, not a phase actual, so it is recorded here and in the Risk List's R007 row and is quoted nowhere as a forecast base (this record, Reconciliation of the recorded spend and invocation figures). The adjustment it forces is convergence on the one merge the pull request carries, not another parallel track and not a scope cut.
 
+### Construction iteration 2 — adherence to the plan
+
+Twenty-three of the twenty-five planned work items had run when this assessment was written; item 24 is this record and item 25 — the IOC milestone review and the stakeholder confirmation gate — follows it. Of the twenty-three, thirteen ran as the plan carried them and ten showed variance: nine on variance T — the two blockers the iteration did not move — and one (item 13) on variance U, the iteration measured below the base its plan was written against and closing none of its exit criteria.
+
+| Planned work item | Owner | As executed | Variance |
+|---|---|---|---|
+| 1 Development Case · Contribution Guide | Process Engineer | Development Case preserved as baselined; the six OPTIONAL triggers re-read through the oracle and reported not fired | None |
+| 2 Use-Case Refinement | System Analyst | **EC-73 met** — the System Analyst's Formal Trace Registration cleared its five awaiting links: `SEQ-001 → UC-001`, `R014 → UC-001`, `R014 → UC-007`, `TC-057 → UC-009` and `TC-057 → UC-010` read with no SUSPECT marker in the trace tree. The requirements baseline stands — UC-001..UC-011 trace 1:1 to FR-001..FR-011 | None |
+| 3 Requirements Update | Requirements Specifier | Thresholds stand as baselined; no mechanism restated as a use case | None |
+| 4 Design Model | Designer | **EC-68 met on its two contract rows** — the Design Model's Interface Contracts carries `INT-005`'s refusal table and `API-001`'s answer handling with the 401 SS-01 translation; the Designer's `TC-057 → CLS-007` registration landed — **Design Model#F7 cleared in the trace tree**. No other design change ordered | None |
+| 5 Data Model | Database Designer | TBL-001..TBL-004 held; the Data Model OPTIONAL trigger did not fire | None |
+| 6 Boundary Classes and Navigation Map | User Interface Designer | Boundary classes CLS-001..CLS-011 and the navigation map held against the CON-019 design; no screen for an excluded capability | None |
+| 7 Capsules, Protocols and Signals | Capsule Designer | No turn — `real-time-system = false` | Not an omission |
+| 8 Architecture Refinement | Software Architect | **Software Architecture Document#F7 cleared** — the Software Architect's registration of the changed COMP-001 against the re-registered `R014` edge landed, the trace tree returning it with no SUSPECT marker. The Architecture standing and the gate verdict on `PR #39` — changes requested on build structure — stand as recorded | None |
+| 9 Component Implementation | Implementer | **The duplicate `github/workflows/ci.yml` stands emptied to zero bytes on `PR #39` and not deleted** — the second pipeline definition is still in the tree at a path the provider does not read (R015's avoid stage unexecuted). **The news family was not built**: UC-002..UC-006 exist on no ref — no COMP-005 News Service, no `news_item` or `audit_record` repository, no news page, no news suite (Issue #45, `priority:critical`, executor Implementer) | **Variance T** |
+| 10 Code Review (iteration PRs) | Code Reviewer | `PR #39` re-read at the reworked head — **REQUEST CHANGES re-emitted** on the emptied dead-path file (convergent with Implementation Model#F1); the nine other modules conformant. **Implementation Model#F10 and #F11 resolved** at the reconcile pass, verified on the file state — `AnswerAsync` answers 401 for a claim-absent session, `SessionEndedMessage` carries no prefix | **Variance T** on the PR verdict |
+| 11 Iteration Build | Integrator | `PR #39` (`iteration/C1` → `main`) is **open**; no baseline is tagged. `iteration/C1` read live is run 50843845889 at 766a61b2, success; the head of `main` read live is run 50854079421 at f119910b, success — the E-4 composition | **Variance T** |
+| 12 Iteration Baseline Review | Software Architect | No re-verdict to acceptance: the gate's changes-requested verdict on `PR #39` stands, its one remediation the deletion of the dead-path file and its directory | **Variance T** |
+| 13 Construction Iteration Planning | Project Manager | Iteration Plan and Risk List evolved at the planning and the register re-read at this close: no risk retired, R015 and R016 at the scoring their rows carry, R011 re-read live at the head | **Variance U** |
+| 14 Test Cases & Automated Coverage | Test Designer | The news-family and gap-converted cases TC-095..TC-103 registered in the catalog; the assertions Issues #28, #35, #40 and #41 name stand approved with the Tester and unexecuted | None |
+| 15 Test Execution | Tester | No execution on the head: the C-2 increment is on no ref and the C-1 increment is not merged. Issues #35, #40 and #41 stand open against their assertions | **Variance T** |
+| 16 Test Results Analysis | Test Analyst | The gap rows analysed and recorded as gaps against their cases, not as waivers; no new coverage evidence exists to analyse | **Variance T** |
+| 17 Test Evaluation Summary | Test Manager | Test Evaluation Summary restated over a live tracker read — the C-2 increment's absence recorded on Issue #45, `iteration/C1` re-read at its later head, the mission verdict **MISSION NOT MET for Construction iteration 2**. The Defects and Incidents lead is the subject of the open finding Test Evaluation Summary#F10 (occurrence 2) | None |
+| 18 Business Model Validation | Business Process Analyst | No turn — `business-process-led = false` | Not an omission |
+| 19 User Documentation | Technical Writer | User Documentation stands for the screens the portal delivers — the clocking page with current-month history, the directory search, the HR monthly export — for the two declared actors (NFR-009); no screen the declared exclusions forbid. No new screen was delivered to document | None |
+| 20 Configuration Status | Configuration Manager | Configuration status read live: 13 pull requests — `PR #39` open, `PR #37`, #36, #33, #24, #16 and #11 closed, #13, #12, #10, #3, #2 and #1 still open on the superseded `iteration/E1` and `iteration/E2` bases. No baseline tagged | **Variance T** |
+| 21 Change Request Management | Change Control Manager | **EC-77 met** — the CCB approved **Issue #44** (`priority:critical`, executor Implementer — remove the dead-path workflow and its directory) and **Issue #45** (`priority:critical`, executor Implementer — build the news family), and dispositioned #40, #41, #35, #28, #15, #18, #17, #19 and #20; #34 closed `cr:complete`; none deferred and none rejected. The closure guard closed none: PR #39 and the six stale vehicles are open | None |
+| 22 Iteration close — merge and tag | Integrator | **Ran and did not complete**: no approved iteration-close pull request exists to merge — the gate returned changes requested on `PR #39` | **Variance T** |
+| 23 Iteration close — Iteration Assessment | Project Manager | this record | Follows |
+| 24 IOC milestone review | Reviewer → Management Reviewer → Review Coordinator | Runs after this assessment; re-inspects every finding the ledger carries open | Follows this record |
+| 25 IOC confirmation gate | stakeholder (STK-001) | Asked once by the Management Reviewer after a satisfactory review; days of queue time, bounded by R004 | Follows the review |
+
+**Two blockers, neither a scope cut, and what each forces on the next iteration.** **Issue #44** — the duplicate `github/workflows/ci.yml` and its `github/` directory deleted from `iteration/C1` (a true deletion; the SCM tool surface expresses no deletion, which is why the file was emptied), the Software Architect's Iteration Baseline Review re-verdicting `PR #39` on build structure, the Integrator merging, tagging the C-1 baseline and running the declared build at the then-head — R015's avoid stage, EC-62 and EC-63. **Issue #45** — the Construction C-2 increment built on a branch of its own: UC-002..UC-006 to the declared contract, the closed news-category list of CON-021, the at-most-one-featured invariant of CON-003 asserted at the store, the audit row per publish, edit and unpublish of NFR-003, the HR-only authorization of NFR-005 — EC-75. Neither is a scope change and neither adds an agent role.
+
+**Spend, in the two currencies, never summed.** Agent work is tokens and elapsed time; the stakeholder gate is days of queue time. The two are reported side by side and never added.
+
+```plantuml
+@startsalt
+{
+  {+ <b>Metric goal - the decision the measurement enables</b> | <b>Metric</b> | <b>Primitive measure, Construction iteration 2</b>
+   The re-scoring basis for R007 | Token spend of agent work | 47,589,676 tokens for this iteration - a per-iteration observation, not a phase actual; the closed-phase actuals the system records are Inception 21,539,828 tokens and Elaboration 95,516,963 tokens, and they are the only comparison base
+   Whether the iteration clock was held by agent work or by a human queue | Elapsed time, the two clocks apart | agent 1:22:23.0881654; stakeholder queue 0:00:00 - never summed; the queue figure excludes the end-of-iteration approval gate, whose queue time is not measured here
+   Whether the live artifact surface grows without a milestone passing (R007) | Artifact count and surface | 14 artifacts, 1,654,535 characters - against 14 artifacts and 1,470,541 characters at the Construction C-1 close
+   Whether a stage had to be re-invoked inside the iteration | Agent invocations | 22 - a per-iteration reading, not the closed-phase total of 34 agent runs
+   Whether a human answered inside the iteration | User interactions | 19
+  }
+}
+@endsalt
+```
+
+| Artifact | Characters | Owner discipline |
+|---|---|---|
+| Iteration Assessment | 376,963 | Project Management |
+| Test Case | 299,648 | Test |
+| Design Model | 223,796 | Analysis & Design |
+| Use-Case Model | 126,072 | Requirements |
+| Software Architecture Document | 121,770 | Analysis & Design |
+| Review Record | 100,732 | Review |
+| Development Case | 69,812 | Environment |
+| User Documentation | 69,050 | Deployment |
+| Iteration Plan | 65,607 | Project Management |
+| Test Evaluation Summary | 52,368 | Test |
+| Change Request | 47,900 | Configuration & Change Management |
+| Risk List | 43,309 | Project Management |
+| Supplementary Specification | 36,715 | Requirements |
+| Vision | 20,793 | Requirements |
+
+**What the two clocks say.** Agent time 1:22:23.0881654 across the iteration; measured stakeholder queue time 0:00:00, reported apart and never added — the figure covers the questions answered inside the iteration, and the end-of-iteration confirmation gate is asked after this assessment, its queue time not measured here. That gate is the queue R004 bounds at a ceiling of 14 days. No token cap exists and none is set (CON-016): the token figure is a measured spend, not a budget, and no declared scope was cut or deferred to fit it. No calendar date is projected from either figure.
+
+**What the surface says — and what it forces on the forecast.** Fourteen artifacts and 1,654,535 characters against fourteen artifacts and 1,470,541 characters at the Construction C-1 close: the iteration added no artifact and no scope, and grew the live surface by a ninth while closing none of the exit criteria that require the head to carry an increment. Its token spend — 47,589,676 — is below the C-1 iteration's reading and below the closed Elaboration phase actual per iteration, and it bought two trace registrations, two contract rows and two reconcile closures. That is R007, standing High: the Construction phase is open, its milestone has not passed, and the two blockers did not move. The figure is a per-iteration observation, not a phase actual, so it is recorded here and in the Risk List's R007 row and is quoted nowhere as a forecast base (this record, Reconciliation of the recorded spend and invocation figures). The adjustment it forces is convergence on two items only — one file deleted and one increment built — not another parallel track and not a scope cut.
+
 ## Use Cases and Scenarios Implemented
 No functional behaviour is implemented in Inception; the Implementation discipline runs here for Build Environment Setup only. What the iteration delivers is the use-case baseline, three use cases carried far enough to drive the candidate architecture and the risks scored against them, and the scenarios named there — none implemented, none executed.
 
