@@ -897,71 +897,7 @@ Ledger-consistency note (next-pass work order item (2) discharged): the pass-1 r
 
 ## Disposition
 ### Reviewer lens
-<!-- review: Construction I1 -->
-
-Reviewer lens verdict on Construction iteration 1 — **NOT ACCEPTED at the IOC milestone review; objectives PARTIALLY MET**.
-
-Objectives read against the Iteration Plan (O1..O7):
-- O1 blocker removed — NO. PR #39 still open CHANGES_REQUESTED (Implementation Model#F1); the duplicate pipeline file stands.
-- O2, O3 increment implemented and executed on the head — NO. The C-1 slice code is on `iteration/C1` and conforms on the S3 sample; the head of `main` carries the E-4 composition, not the C-1 increment.
-- O4 CRs dispositioned — YES. All 13 open CRs carry a CCB disposition; #34 closed on its verification; none deferred or rejected without reason.
-- O5 trace clean — NO. Five suspect ends at four artifacts (UCM#F7, DM#F7, SAD#F7, TC#F3).
-- O6 other findings corrected — PARTLY. Six prior findings resolved in S_RECONCILE; TES#F10 occurrence 2 stands.
-- O7 register re-read honest — YES. R015 re-scored on the gate verdict, R016 raised, owners named.
-
-Iteration acceptance: the disposition is NOT ACCEPTED while the merge chain stands open — the same shape the LCA reviews took in Elaboration. No Critical finding stands; the Major set is the owners' convergence chain, all inside the phase's declared work, none a scope cut (CON-016), none an added role:
-
-1. The Implementer deletes the duplicate workflow file and closes the six stale Elaboration vehicles (Implementation Model#F1, #F2).
-2. The Software Architect re-verdicts PR #39 on the corrected build structure; the Integrator merges APPROVED, tags the C-1 baseline and establishes the declared build at the then-head (R015's avoid stage, EC-30/EC-63).
-3. The System Analyst registers the five changed UC ends (UCM#F7); the Designer registers TC-057's CLS-007 end and the SEQ-001 amendment (DM#F7); the Software Architect registers COMP-001 (SAD#F7) — then TC#F3 closes on the tree re-read.
-4. The Test Manager refreshes the TES tracker lead (TES#F10 occurrence 2).
-5. The C-1 execution re-reads at the head of `main` and EC-65 closes there.
-
-After steps 1–2 the phase needs one test-execution re-read on the merged head. The milestone is then put to the stakeholder at Gate C by the Management Reviewer — asked once, after this lens's verdict is superseded by the corrections.
-
-SCM evidence (read live this milestone): CI on `main` — success, run 50782130326 at 9dd742cb (E-4 composition, not the C-1 increment); `iteration/C1` — success, run 50816295162 at e546217c (the C-1 increment, the C-1 execution ref). Open PRs: 7 of 13 (the 6 stale Elaboration vehicles + #39). Open defect CRs: 13 (1 blocker, 10 major, 2 minor), each with an executor. The declared pipeline (`.github/workflows/ci.yml`) carries the builds on both refs.
-
-Findings open at this disposition, by owner: Implementation Model#F1, #F2 — Implementer and Integrator; UCM#F7 — System Analyst; DM#F7 — Designer; SAD#F7 — Software Architect; TC#F3 — the two stewards of UCM#F7/DM#F7; TES#F10 — Test Manager. None gates the merge; all are the convergence chain above.
-
-```plantuml
-@startgantt
-title Reviewer disposition at the Construction iteration 1 milestone (IOC) - Reviewer lens, 2026-12-21
-
-printscale weekly
-
-[Reviewer lens S_RECONCILE: seven prior findings disposed] lasts 2 days
-[S2: twelve artifacts inspected at the milestone checklists, four Major findings recorded] lasts 3 days
-[S3: source conformance sample on iteration/C1] lasts 2 days
-[S4: disposition NOT ACCEPTED, objectives partially met] lasts 2 days
-@endgantt
-```
-
-```plantuml
-@startmindmap
-title Reviewer lens - Construction iteration 1 disposition: what holds the verdict
-
-* NOT ACCEPTED
-** objectives partially met
-*** O1 blocker not removed
-**** PR 39 open with changes requested
-**** the duplicate workflow file stands
-*** O2 and O3 behind the merge
-*** O5 trace clean not met
-**** five suspect edges at four artifacts
-*** O6 partly open
-**** TES#F10 occurrence 2
-** what passes
-*** the C-1 slice code conforms on S3 sampling
-*** twelve artifacts carry this lens inspection
-*** the register re-read honest on R015 and R016
-** the convergence chain
-*** the Implementer deletes the duplicate workflow and closes the stale vehicles
-*** the Architect re-verdicts PR 39 and the Integrator merges and tags
-*** the System Analyst, the Designer, the Architect register the five suspect ends
-*** the Test Manager refreshes the TES tracker lead
-*** the execution re-read at the head of main closes EC-65
-@endmindmap
-```
+<!-- review: Construction I2 -->
 
 ### Business Reviewer lens
 <!-- review: Elaboration I4 -->
