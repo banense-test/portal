@@ -311,9 +311,9 @@ end note
 #### Review Coordinator — moderation ledger of round 2: 16 of 16 inspection passes hold after the upheld answers; no new concern; the review is satisfactory
 
 - **Review:** the IOC milestone review at the Construction iteration 2 close; moderation round 2 of at most 3.
-- **Lens participation (from the task, authoritative):** Technical/Reviewer EXECUTED — 12 of its 12 artifacts inspected; Business/BusinessReviewer **INACTIVE — did not evaluate this review**, recordable never as a verdict, nothing to inspect; Management/ManagementReviewer EXECUTED — 3 of its 3 artifacts inspected. 16 inspection records read at this close.
+- **Lens participation (from the task, authoritative):** Technical/Reviewer EXECUTED — 12 of its 12 artifacts inspected; Business/BusinessReviewer **INACTIVE — did not evaluate this review**, recorded never as a verdict, nothing to inspect; Management/ManagementReviewer EXECUTED — 3 of its 3 artifacts inspected. 16 inspection records read at this close.
 - **[FINDINGS] read=Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Iteration Assessment, Review Record, Design Model, Test Case, Change Request, User Documentation, Implementation Model; unread=none; open Critical=0; open Major=5 records over 5 keys (Implementation Model#F1 occ 2, #F2 occ 2, #F3, #F4; User Documentation#F1 new at this round); open Minor=4 records over 3 keys (Design Model#F8 occ 2, Risk List#F6 ×2 lenses, Iteration Assessment#F8)** — every artifact the work order names read by name; the numbers are copied from the live ledger (read_artifact_findings), never estimated.
-- **Round-1 concerns — all three answers upheld, verified in the inspection record.** The Reviewer answered all three round-1 concerns with the defect confirmed: (1) Risk List IARI-COPY upheld with the finding Risk List#F6 (Management Reviewer lens) and the Reviewer's own convergent record — the inspected point's verdict now reads Fail on Risk List#F6; (2) User Documentation USD-CURRENT upheld with the new finding User Documentation#F1 (Major, consumed-defect) — the inspected point now reads Fail on User Documentation#F1; (3) Design Model IARI-COPY upheld with Design Model#F8 re-recorded (occurrence 2) — the inspected point now read Fail on Design Model#F8. **3 upheld, 0 dismissed, 0 without an answer.** No round-1 concern was dismissed, so nothing re-raises. With all three verified against the artifacts and what they cite, and all three inspected points now reading Fail on their keys, the inspected set stands verified; the round raised no new concern — a round that raises none leaves the review satisfactory. The review is **satisfactory**; round 3 is not needed and is not held.
+- **Round-1 concerns — all three answers upheld, verified in the inspection record.** The Reviewer answered all three round-1 concerns with the defect confirmed: (1) Risk List IARI-COPY upheld with the finding Risk List#F6 (Management Reviewer lens) and the Reviewer's own convergent record — the inspected point's verdict now reads Fail on Risk List#F6; (2) User Documentation USD-CURRENT upheld with the new finding User Documentation#F1 (Major, consumed-defect) — the inspected point now reads Fail on User Documentation#F1; (3) Design Model IARI-COPY upheld with Design Model#F8 re-recorded (occurrence 2) — the inspected point now reads Fail on Design Model#F8. **3 upheld, 0 dismissed, 0 without an answer.** No round-1 concern was dismissed, so nothing re-raises. With all three verified against the artifacts and what they cite, and all three inspected points now reading Fail on their keys, the inspected set stands verified; the round raised no new concern — a round that raises none leaves the review satisfactory. The review is **satisfactory**; round 3 is not needed and is not held.
 - **What holds the milestone open:** not an unanswered concern, but the convergence chain — the five open Major records (Implementation Model#F1/#F2 re-recorded under their keys, #F3 and #F4 new this milestone, User Documentation#F1 new at this round) over the owner acts the Resolutions and Actions section consolidates. No Critical-escalation ask is exercised: 0 Critical.
 
 ```plantuml
@@ -327,11 +327,13 @@ package "Moderation round 2 — no new concern raised" as R2 {
     Reviewer · Risk List · IARI-COPY
     the stale ledger-summary sentence
   }
-  class "Round-1 concerns 2 and 3\nVerdictsHold" as C23 {
+  class "Round-1 concern 2\nVerdictsHold" as C2 {
     Reviewer · User Documentation · USD-CURRENT
+    the coverage claim names the unbuilt news family
+  }
+  class "Round-1 concern 3\nVerdictsHold" as C3 {
     Reviewer · Design Model · IARI-COPY
-    the unbuilt news family / the
-    omits-401-and-403 rendering
+    the API-001 rendering omits 401/403
   }
   class "Answer ledger (verified in the inspection record)" as ANS {
     3 upheld - 0 dismissed - 0 without an answer
@@ -343,51 +345,51 @@ package "Moderation round 2 — no new concern raised" as R2 {
 
 package "The live ledger at this close" as LED {
   class "0 Critical" as CRIT {
-    none stands - none to confirm as CONFIRMED
-    no Critical- escalation ask exercised
+    none stands - none to confirm
+    no Critical-escalation ask exercised
   }
-  class "Implementation Model#F1 (occ 2)\nMajor · exit-criterion-unmet · Reviewer" as F1 {
-    PR 39 open CHANGES_REQUESTED; a true deletion
-    of github/ workflows/ci.yml owed (Issue 44)
+  class "Implementation Model#F1 (occ 2)\nMajor · Reviewer" as F1 {
+    PR 39 open CHANGES_REQUESTED;
+    a true deletion of github/ owed (Issue 44)
   }
-  class "Implementation Model#F2 (occ 2)\nMajor · exit-criterion-unmet · Reviewer" as F2 {
+  class "Implementation Model#F2 (occ 2)\nMajor · Reviewer" as F2 {
     six stale vehicle PRs stand open;
     close without merging
   }
-  class "Implementation Model#3\nMajor · exit-criterion-unmet · Reviewer" as F3 {
+  class "Implementation Model#F3\nMajor · Reviewer" as F3 {
     the news family on no ref
     (Issue 45, executor Implementer)
   }
-  class "Implementation Model#4\nMajor · trace-gap · Reviewer" as F4 {
+  class "Implementation Model#F4\nMajor · Reviewer" as F4 {
     eleven src/ files carry no [Tests] child
     (owner Tester)
   }
-  class "User Documentation#F1\nMajor · consumed-defect · Reviewer\nnew at this round from the upheld concern" as USD {
+  class "User Documentation#F1\nMajor · Reviewer\nnew at this round from the upheld concern" as USD {
     the edition names news as delivered;
     owner Technical Writer
-  now the news chapters behind an explicit delivery status
   }
-  class "Move Design Model#F8 (occ 2)\nMinor · contained-defect · Reviewer" as DMF8 {
+  class "Design Model#F8 (occ 2)\nMinor · Reviewer" as DMF8 {
     the two API-001 renderings disagree;
     owner Designer
   }
-  class "Risk List#F6\nMinor · contained-defect · Reviewer + Management Reviewer" as RLF6 {
+  class "Risk List#F6\nMinor · Reviewer + Management Reviewer" as RLF6 {
     one sentence to the citation form;
     owner Project Manager
   }
-  class "Iteration Assessment#F8\nMinor · contained-defect · Management Reviewer Resigned" as IAF8 {
+  class "Iteration Assessment#F8\nMinor · Management Reviewer" as IAF8 {
     one fresh live-read pass to the citation form;
     owner Project Manager
   }
 }
 
 C1 ..> ANS : upheld - Risk List#F6
-C23 ..> ANS : upheld - new User Documentation#F1 / Design Model#F8 occ 2
+C2 ..> ANS : upheld - new User Documentation#F1
+C3 ..> ANS : upheld - Design Model#F8 occ 2
 
 note bottom of R2
   Business Reviewer: INACTIVE — did not evaluate this review; nothing to inspect, never a verdict.
   Reviewer lens EXECUTED: 12 of 12 artifacts inspected. Management Reviewer EXECUTED: 3 of 3.
-  The milestone moves to its sanction: the Management Reviewer asks the stakeholder, once the
+  The milestone moves to its sanction: the Management Reviewer asks the stakeholder once the
   review is satisfactory. The review holds open on the convergence chain, not on an unanswered concern.
 end note
 @enduml
