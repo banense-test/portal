@@ -71,7 +71,7 @@ A case whose outcome needs a build run cites the Risk List's R011 row for the co
 | row 18 — a press held in localStorage on a shared workstation is delivered under the next employee's session | TC-067 | UC-001, FR-001, AC-005, NFR-004, CON-002 |
 | row 19 — the client timestamp the server accepts is taken as sent, so a workstation clock set wrong writes a time or a calendar date the export reports as fact | TC-068 | UC-001, UC-009, FR-009, CON-008, AC-005 |
 
-**The rows still open.** Eleven ideas carry no TC-NNN, numbered by rank; no idea was dropped and every converted row keeps its number. Every open row hunts a failure on one of the eight use cases the Iteration Plan does not select for E-4 — none hunts a path this iteration executes.
+**The rows still open.** Twelve ideas carry no TC-NNN, numbered by rank; no idea was dropped and every converted row keeps its number. Ten hunt a failure on one of the eight use cases this iteration does not select, or on a declared constraint those use cases carry. Rows 20 and 21 are new this iteration: both hunt the UC-001 path E-4 executes, and neither is hunted by any TC-NNN registered so far.
 
 | Idea | Now covered by | Targets |
 |---|---|---|
@@ -86,8 +86,18 @@ A case whose outcome needs a build run cites the Risk List's R011 row for the co
 | row 15 — the news view shows a cached list while the corporate network is down | open — no TC-NNN | UC-002, AC-005 |
 | row 16 — a category assignment or a clear writes to Active Directory | open — no TC-NNN | UC-008, CON-006, CON-007 |
 | row 17 — a screen is rendered outside the mandatory design reference | open — no TC-NNN | CON-019, NFR-008 |
+| row 20 — an authenticated session carrying no AD account claim presses Clock In, the endpoint answers an unhandled server error, the page script classifies it as transient and retries to the 5-minute window: no clocking is recorded and the employee is told to report to HR | open — no TC-NNN | UC-001, FR-001, NFR-004, NFR-005, AC-005, SS-01 |
+| row 21 — the employee's own current-month history is resolved from the UTC month instead of the Europe/Madrid month, so a clocking made just after midnight on the first of the month is absent from the month the page shows | open — no TC-NNN | UC-001, FR-001, CON-008 |
 
-**Why rows 18 and 19 existed, and what closes them.** AC-005's client mechanism is on the ref and read: the press is held in localStorage with a key the browser mints, and the server accepts the timestamp the client sends. Those two properties are what make the failure reachable — a held press outliving its session's owner, and a client-supplied time no threshold bounds. Both are rank 1: each silently attaches a false fact — an employee's clocking, or a date — to the record the CSV export hands HR as fact. TC-047 and TC-048 hold the session and the reload inside one employee's own hold, TC-001 and TC-002 hold the timestamp's origin and the duplicate key within one press, TC-008 holds the Madrid date of a server-accepted instant, and TC-050 states the refusal branch a held press meets; none of them holds the key's owner across sessions (TC-067) nor the accepted client instant against a wrong workstation clock (TC-068). Row 11 closes with TC-066, which reads the export row a corrected inverted pair would produce.
+**Why rows 18 and 19 existed, and what closed them.** AC-005's client mechanism is on the ref and read: the press is held in localStorage with a key the browser mints, and the server accepts the timestamp the client sends. Those two properties are what make the failure reachable — a held press outliving its session's owner, and a client-supplied time no threshold bounds. Both were rank 1: each silently attaches a false fact — an employee's clocking, or a date — to the record the CSV export hands HR as fact. TC-047 and TC-048 hold the session and the reload inside one employee's own hold, TC-001 and TC-002 hold the timestamp's origin and the duplicate key within one press, TC-008 holds the Madrid date of a server-accepted instant, and TC-050 states the refusal branch a held press meets; none of them held the key's owner across sessions (TC-067) nor the accepted client instant against a wrong workstation clock (TC-068). Row 11 closed with TC-066, which reads the export row a corrected inverted pair would produce.
+
+**Why rows 20 and 21 existed, and what closes them.** Both were exposed by the E-4 execution evidence on the two halves of the UC-001 path it proves — the clocking POST endpoint and the employee's own history read — and no earlier idea hunted either.
+
+Row 20 is the second half of SS-01. TC-055 hunts an *unauthenticated* caller on every route; TC-038 and TC-039 hunt an employee session on the HR-only operations. Neither reaches an authenticated session that carries no AD account claim, which is the branch Implementation Model#F10 records on the clocking POST endpoint: the page handlers answer that branch with the inline refusal, the POST entry point does not. The consequence is one step worse than a wrong status code — the page script's response-class branch (TC-050) classifies a 5xx as transient, so the press is retried to the 300-second window and the employee is then told to report the clocking to HR for a loss that was the product's to prevent. Rank 2: the clocking is never stored and the employee acts on a false instruction, visibly. It closes when the Test Designer mints the case — an authenticated principal with no account claim POSTing the clocking endpoint, expected answer the inline SS-01 refusal with no retry and no row written, the same assertion the page handlers carry.
+
+Row 21 is CON-008 on the employee's own surface. TC-057 hunts the UTC-derived month on the *HR report page*; TC-008 hunts the UTC-derived `calendar_date` of a stored clocking; TC-028 hunts the Madrid month window of the *export*. The employee's own current-month read — the surface FR-001 grants and TC-009 reads — has no case carrying a clock reference on either side of the Madrid month boundary. A history resolved from the UTC month at 00:30 on 1 July Madrid (22:30Z on 30 June) shows June and hides the clocking just made; the employee reads a true record as empty. Rank 2: a path the employee relies on is refused, visibly, on a boundary the constraint declares. It closes when the Test Designer mints the case — the injected clock at 2026-06-30 22:30:00Z against `CurrentMonthHistoryAsync`, expected month 2026-07 with the 1 July clocking in it.
+
+Both rows are the Test Designer's to convert. Until then they stand as findings: a rank 2 failure no TC-NNN hunts is not a waiver.
 
 ```plantuml
 @startuml
@@ -98,7 +108,7 @@ skinparam classAttributeIconSize 0
 class "UC-001 Clock In and Clock Out — FR-001" as UC1 {
   registered : TC-001 to TC-011, TC-033, TC-047 to TC-050, TC-060, TC-067, TC-068
   verdict : covered
-  gap rows naming this item : none open
+  gap rows naming this item : 20, 21
 }
 
 class "UC-007 Search Employee Directory — FR-007" as UC7 {
@@ -170,14 +180,14 @@ class "NFR-001 response time" as NFR1 {
 class "NFR-004 corporate SSO" as NFR4 {
   registered : TC-055 — the anonymous request; TC-047 — the session expiring inside the hold; TC-067 — the held press under another session
   verdict : covered at the anonymous boundary
-  gap rows naming this item : none open
+  gap rows naming this item : 20
 }
 
 class "AC-005 clocking held across a network outage" as AC5 {
   registered : TC-001, TC-002, TC-003, TC-047, TC-048, TC-049, TC-050, TC-067, TC-068
   verdict : the server half and the page script execute; TC-047, TC-067 and TC-068
   await the harness scenarios Issue 35 names
-  gap rows naming this item : none open
+  gap rows naming this item : 20
 }
 
 class "CON-019 design reference conformance" as CON19 {
@@ -193,7 +203,8 @@ class "CON-021 news category closed list" as CON21 {
 }
 
 class "Coverage Gaps — the ranked rows" as GAPS {
-  rows still open : 11 — the numbered rows under Coverage Gaps
+  rows still open : 12 — rows 2, 3, 4, 6, 8, 10, 13, 14, 15, 16, 17, 20
+  added by the E-4 execution coverage analysis : row 20
   converted in Elaboration iteration 4 : 3 gap rows became TC-066 to TC-068
   converted in Elaboration iteration 3 : 7 gap rows plus 3 constraint cases became TC-056 to TC-065
   converted in Elaboration iteration 2 : 9 ideas became TC-047 to TC-055
@@ -234,35 +245,13 @@ MECH ..> GAPS : covers the mechanism surface of the three use cases
 note bottom of GAPS
   Sixty-eight Test Cases are registered. Three use cases carry end-to-end
   Test Cases: UC-001, UC-007 and UC-009 — the three the Iteration Plan
-  selects for Elaboration E-4. The other eight land with the iterations
-  that build them; until then a high-risk idea for one of them is a gap,
-  not a waiver. A gap is one numbered row: the failure, the UC-NNN or
-  NFR-NNN it targets, its rank. Row numbers are stable — a converted row
-  keeps its number in the converted table.
+  selects. The other eight land with the iterations that build them; until
+  then a high-risk idea for one of them is a gap, not a waiver. A gap is
+  one numbered row: the failure, the UC-NNN or NFR-NNN it targets, its
+  rank. Row numbers are stable — a converted row keeps its number.
 end note
 @enduml
 ```
-
-#### Declared items that carry no test idea
-
-A declared item with no test idea is a finding unless the evidence that decides it is not a test. Each row names what decides it instead, and none is waived silently.
-
-| Declared item | Why no test idea is stated | What decides it instead |
-|---|---|---|
-| NFR-002 availability Mon–Fri 07:00–19:00 | an observation of the portal answering throughout the window on the corporate network — not CI-testable behaviour | human observation inside the window (R010) |
-| NFR-007 internal-network-only reachability | reachability of the bound endpoint on the corporate estate | inspection of the record for the PortalEndpoint binding, corroborated by human measurement (R010) |
-| NFR-006 current Chrome and Edge | a condition on the workstations the employees use; no Test Case renders the portal in those two browsers beyond TC-043's named browser | the human-measured round TC-043 runs in current Chrome and Edge; a browser outside the two is a `[RECOMMENDATION — requires CR]`, not a test |
-| CON-010, CON-014 | Infrastructure's operating arrangement and the intra-network position of Keycloak — a property of the estate, not of the portal's behaviour | inspection of the record; the deployment view |
-| CON-015 | the hosted CI holding no production credential and never deploying | inspection of the CI workflow and the record |
-| CON-016 | no token cap exists and none is to be set | the Iteration Assessment's measured spend |
-| CON-018 | the portal starts empty and records clockings from go-live — a property of the first deployment, with no import path to exercise | inspection of the record; no migration exists to test |
-| CON-020 | PostgreSQL backup and restore is Infrastructure's existing practice | Infrastructure's written confirmation and verified restore test |
-| CON-011, CON-013 | the pinned stack — .NET 10 and PostgreSQL 18 major | the build the Test Cases run against reports both; the version is a property of the run, not a test idea |
-| AC-001, AC-002, AC-003, AC-004 | conditions on people using the live portal on the corporate network (200 employees, 3 offices) | human measurement bound to Transition T-1 as queue time (R010); AC-005's mechanism is covered by TC-001 to TC-003, TC-047, TC-048, TC-050, TC-067, TC-068 |
-| SS-10 no data migration | a project-level constraint with no runtime path | inspection of the record; the store starts empty |
-| SS-11 internal-network-only | the portal's reachability outside the corporate network | inspection of the record; no Test Case proves reachability, as the Test Evaluation Summary records |
-
-**Ideas for the eight use cases the Iteration Plan does not select this iteration.** UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010 and UC-011 carry no end-to-end Test Case at Elaboration E-4 — they are designed against the baseline and built in Construction C-2 and C-3. Their rank 1 and rank 2 ideas stand above as gap rows, so the Test Designer finds them before the iteration that builds them. The rank 3 and rank 4 ideas for those use cases are not yet enumerated; they are derived when those use cases enter an iteration's test scope, from the Use-Case Model's alternatives and exception paths, and are held here in no other form.
 
 ### Test automation architecture
 
