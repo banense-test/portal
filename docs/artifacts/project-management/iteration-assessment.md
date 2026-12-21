@@ -1530,6 +1530,74 @@ end note
 @enduml
 ```
 
+### Construction iteration 1 — use cases and scenarios
+
+C-1 selected the three High-volatility use cases — UC-001, UC-007 and UC-009 — and built, integrated and tested them at the iteration ref. It dropped none: eleven use cases stand, all eleven traced 1:1 to FR-001..FR-011. **The three selected use cases are implemented, integrated and tested end to end at `iteration/C1` (CI run 50816295162, e546217c) and are not on the head of `main`** — the iteration-close pull request `PR #39` is open on one build-structure remediation (variance Q).
+
+The per-case verdicts and the evidence state each mechanism carries are the **Test Case artifact's** and the **Test Evaluation Summary's Test Summary section's** record; this table cites them and restates no verdict of its own.
+
+| UC | Traces to | Volatility | Construction C-1 | What the iteration delivered for it |
+|---|---|---|---|---|
+| UC-001 Clock In and Clock Out | FR-001 | High | Implemented, integrated and tested at the iteration ref; not on the head | The clocking page with its Clock In / Clock Out button and current-month history, the page-level script (`clocking-retry.js`) executed by a Node 22 harness, the clocking POST answering 400 malformed, 401 SS-01, 409 CON-001 and 200 recorded, `ux_clocking_idempotency_key` and `ux_clocking_root` fired on the ephemeral PostgreSQL 18. Issue #19 keeps `trg_clocking_record_guard` unfired; Issues #35, #40 and #41 carry the AC-005 client boundaries and the Madrid month boundary |
+| UC-007 Search Employee Directory | FR-007 | High | Implemented, integrated and tested at the iteration ref; not on the head | The directory page and its session-expired state, the LDAP gateway bound to the stand-in directory over TCP, the empty-attribute entry returning empty with no default invented, the category column and the category filter. Issues #15 and #28 carry the remaining unasserted boundaries |
+| UC-009 Export Monthly Clocking CSV | FR-009 | High | Implemented, integrated and tested at the iteration ref; not on the head | The HR monthly export to the eight-column contract — Madrid `HH:mm`, two decimals from the recorded times, empty rather than zero, `Corrected` Y/N — the HR guard server-side on the export action, the report page refusing a malformed month reference inline. Issue #6 keeps the store-side month read unasserted; Issue #28 the DST transition day |
+| UC-002, UC-003, UC-004, UC-005, UC-006 | FR-002..FR-006 | Low / Medium | Not this increment — Construction C-2 | Designed against the baseline; the news family and the featured-at-most-one invariant (CON-003) are C-2's |
+| UC-008, UC-010, UC-011 | FR-008, FR-010, FR-011 | Low / Medium | Not this increment — Construction C-3 | Designed against the baseline — the audited category write, the HR oversight view and the audited correction path are C-3's |
+
+**Acceptance criteria — none verified this iteration, and none re-bound.** AC-001, AC-002 and AC-003 have their use cases delivered and executed at the iteration ref and their acceptance condition is a human measurement on the corporate network (R010); AC-004 is a condition on 200 employees; AC-005's mechanism carries executed verdicts at the iteration ref and its 5-minute human-measured boundary stays bound to Transition T-1. No acceptance criterion was waived.
+
+**The three use cases the iteration exists to deliver are the three the open pull request holds.** `PR #39` (`iteration/C1` → `main`) carries exactly UC-001, UC-007 and UC-009, and every other gate check on it is conformant — component boundaries, design mechanisms, no layer bypass, deployment view unchanged, productive code integrated. What holds the pull request is one file: the duplicate `github/workflows/ci.yml` (R015).
+
+```plantuml
+@startuml
+title Portal — Construction C-1: the three selected use cases, what ran, and what each awaits
+
+skinparam classAttributeIconSize 0
+
+class "UC-001 Clock In and Clock Out — FR-001" as UC1 {
+  delivered : the clocking page, the script, the press handler — at iteration/C1
+  executed : the AC-005 retry path and the duplicate rejection, at the iteration ref
+  awaits : the merge of PR 39 onto the head; Issues 19, 35, 40 and 41
+  verdicts : owned by the Test Case artifact, not restated here
+}
+
+class "UC-007 Search Employee Directory — FR-007" as UC7 {
+  delivered : the directory page, the gateway, the category join — at iteration/C1
+  executed : the empty-attribute entry over the wire, at the iteration ref
+  awaits : the merge of PR 39; Issues 15 and 28
+  verdicts : owned by the Test Case artifact, not restated here
+}
+
+class "UC-009 Export Monthly Clocking CSV — FR-009" as UC9 {
+  delivered : the eight-column export and the HR report page — at iteration/C1
+  executed : the contract, the Madrid month window, empty-not-zero, Corrected Y/N
+  awaits : the merge of PR 39; Issues 6 and 28
+  verdicts : owned by the Test Case artifact, not restated here
+}
+
+class "UC-002 to UC-006, UC-008, UC-010, UC-011" as OTHERS {
+  selected : no — designed against the baseline
+  delivered : nothing built this iteration
+  awaits : Construction C-2 and C-3
+}
+
+class "The one blocker" as BLOCK {
+  pull request : PR 39 — iteration/C1 to main — is open
+  gate verdict : changes requested on build structure, one remediation
+  consequence : the head of main carries the E-4 composition only
+}
+
+UC1 --> BLOCK
+UC7 --> BLOCK
+UC9 --> BLOCK
+
+note bottom of BLOCK
+  Eleven use cases stand, all eleven traced 1:1 to FR-001..FR-011.
+  No use case was added, cut, deferred or re-bound.
+end note
+@enduml
+```
+
 ## Results Relative to Evaluation Criteria
 One line per exit criterion the Iteration Plan carried for this iteration (EC-12..EC-19). A criterion is judged on its own evidence — the artifact section or observation named beside it. The four findings the LCO review recorded (Software Architecture Document#F1, #F2 — Major; Development Case#F1, Use-Case Model#F1 — Minor) are open in the findings ledger at this assessment; each is cited beside the line it bears on. Their closure is the Reviewer lens's act in the milestone review that follows, and the corrections they order are already in the artifacts.
 
