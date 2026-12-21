@@ -1,6 +1,6 @@
 ## Document Control
 - Phase: Construction
-- Status: NeedsRework — Construction iteration 1
+- Status: Draft — Construction iteration 2
 - Milestone Target: Initial Operational Capability (IOC)
 ## Use-Case Diagram
 ```plantuml
