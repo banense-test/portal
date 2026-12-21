@@ -304,9 +304,11 @@ Observation read at this iteration (2026-12-21), not carried from an earlier ite
 | Cause | Cases | Change request it names |
 |---|---|---|
 | No harness executes `clocking-retry.js` — the script is on the ref and no step runs it | 4 — TC-003, TC-047, TC-048, TC-050 | Issue #5 |
-| The constraint exists in `0001_baseline.sql` and no insert fires it | 10 — TC-034, TC-035, TC-040, TC-058..TC-065 | Issues #17, #19 |
-| No correction service (INT-002), no audit writer (INT-008) and no category path on the ref | 4 — TC-031, TC-036, TC-039, TC-064 | Issue #15 |
+| The constraint exists in `0001_baseline.sql` and no insert fires it | 11 — TC-034, TC-035, TC-040, TC-058..TC-065 | Issues #17, #19 |
+| No correction service (INT-002), no audit writer (INT-008) and no category assignment path on the ref | 3 — TC-031, TC-036, TC-039 | Issue #15 |
 | A designed boundary with no assertion at the ref | 6 — TC-011, TC-041, TC-042, TC-045, TC-049, TC-053 | Issue #28 |
+
+TC-064 and TC-065 sit under the constraint cause and additionally need the correction service: the chain two deep and the blank-reason refusal are asserted at the store first.
 
 **The three Not run** — TC-043, TC-044, TC-054 — are the human-measured thresholds: their evidence source is human measurement on the corporate network (R010), and no deployed build exists.
 
