@@ -1401,6 +1401,71 @@ end note
 @enduml
 ```
 
+### Verdicts — the catalog distribution
+
+**Distribution over the 68 registered cases**, read at the Elaboration iteration 4 Architecture Test Execution — CI run 50773104620 on the merged iteration branch `iteration/E3` at a67c82ca (success). The per-case verdict, the assertion that decides it and the change request behind every Partial and Blocked case are stated in **Architecture Test Execution Findings** above. 24 + 1 + 17 + 23 + 3 = 68.
+
+```plantuml
+@startuml
+title Portal — verdict distribution over the catalog: Elaboration E-4 execution at iteration/E3, run 50773104620
+
+skinparam classAttributeIconSize 0
+
+class "Build state read" as B {
+  main head : run 50775995499 at 87bd5502 — success — store half only
+  iteration/E3 : run 50773104620 at a67c82ca — success — the merged composed ref
+  candidate : feature/E3-R014-composition-root, run 50770928471 at 4d963235 — success
+}
+
+class "Pass — 24" as PASS {
+  cases : TC-001, TC-003, TC-004, TC-005, TC-012, TC-014, TC-015, TC-016,
+  TC-017, TC-018, TC-020, TC-021, TC-022, TC-023, TC-024, TC-025, TC-027,
+  TC-029, TC-030, TC-032, TC-033, TC-048, TC-050, TC-056
+  ref : run 50773104620 at a67c82ca
+}
+
+class "Fail — 1" as FAIL {
+  cases : TC-057
+  actual : the report page refuses an absent month inline and
+  carries no default month — UC-009 A8
+  defect : Issue 34
+}
+
+class "Partial — 17" as PART {
+  cases : TC-002, TC-006, TC-007, TC-008, TC-009, TC-010, TC-013, TC-019,
+  TC-026, TC-028, TC-037, TC-038, TC-046, TC-047, TC-051, TC-052, TC-055
+  why : a sub-assertion executed and passed; the remainder is blocked or
+  was never asserted — a Partial never counts as a Pass
+}
+
+class "Blocked — 23" as BLOCK {
+  cases : TC-011, TC-031, TC-034, TC-035, TC-036, TC-039, TC-040, TC-041,
+  TC-042, TC-045, TC-049, TC-053, TC-058 to TC-065, TC-066, TC-067, TC-068
+  cause 1 — no correction service or audit writer on the ref : Issue 15
+  cause 2 — constraint present, never fired : Issues 17, 19
+  cause 3 — designed boundary with no assertion at all : Issue 28
+  cause 4 — AC-005 client boundaries the harness does not drive : Issue 35
+}
+
+class "Not run — 3" as NRUN {
+  cases : TC-043, TC-044, TC-054
+  source : human measurement on the corporate network — Risk List R010
+}
+
+PASS --> B
+FAIL --> B
+PART --> B
+BLOCK --> B
+NRUN --> B
+
+note bottom of B
+  24 + 1 + 17 + 23 + 3 = 68 of the 68 registered cases. Every verdict names
+  the run and the ref it was read at. No verdict is recorded against a build
+  that does not describe the ref read.
+end note
+@enduml
+```
+
 ## Test Data
 **The fixture.** One seed set, reused by TC-004 to TC-011 (UC-001), TC-016 and TC-019 (UC-007) and TC-020 to TC-032 (UC-009), so a case result is comparable across the three use cases. It is seeded into `TBL-001 clocking_record`, `TBL-003 worker_category_link` and the stand-in directory; it holds no employee row anywhere, because no employee table exists (CON-006). The seed stops at F6: **F7 is applied by TC-026's own step**, because TC-024 reads the same day before the correction exists.
 
