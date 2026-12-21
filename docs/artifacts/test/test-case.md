@@ -260,6 +260,172 @@ A declared item with no test idea is a finding unless the evidence that decides 
 
 **Test ideas for the eight use cases Construction C-2 and C-3 build.** UC-002, UC-003, UC-004, UC-005, UC-006, UC-008, UC-010 and UC-011 now carry a designed end-to-end case each (TC-082..TC-093) plus the gap-converted cases TC-071..TC-081. Their rank 3 and rank 4 ideas are enumerated when the iteration that builds the screen runs its own test design, from the Use-Case Model's alternatives and exception paths, and are held here in no other form.
 
+### Test automation architecture
+
+```plantuml
+@startuml
+title Portal — test automation architecture: drivers, the system under test, the stand-ins and the CI boundary
+
+skinparam componentStyle rectangle
+
+package "Test automation — tests/ area of the Implementation View" {
+  component "Test Cases TC-001..TC-094\none automated assertion per case" as CASES
+  component "Driver — clocking press driver\nPOSTs client timestamp + idempotency key" as DRV_CLK
+  component "Driver — clocking page script harness\nlocalStorage queue + retry timer, 5-minute window" as DRV_JS
+  component "Driver — HR page driver\nCLS-002 and CLS-007 month reference and default month" as DRV_PAGE
+  component "Driver — HR correction driver\nINT-002 CorrectAsync and InsertAsync" as DRV_HRC
+  component "Driver — CSV export reader\nparses the header and the eight fields" as DRV_CSV
+  component "Driver — audit reader\nreads TBL-004 directly from the store" as DRV_AUD
+  component "Driver — news driver\nINT-004 publish, edit, unpublish, feature" as DRV_NEWS
+  component "Driver — category driver\nINT-006 AssignAsync and ClearAsync" as DRV_CAT
+  component "Harness — schema migrator\napplies deploy/sql/0001_baseline.sql" as HAR_MIG
+  component "Harness — constraint prober\ndirect INSERT and DELETE against PostgreSQL 18" as HAR_CHK
+  component "Harness — stand-in LDAP directory\nentries with empty job title and extension" as HAR_LDAP
+  component "Harness — stand-in OIDC issuer\nplaceholder client id and secret" as HAR_OIDC
+}
+
+package "System under test" {
+  component "COMP-001 Portal Pages\n+ CLS-011 clocking page script" as SUT_PAGES
+  component "COMP-002 Clocking Service — INT-001" as SUT_CLK
+  component "COMP-003 HR Clocking Operations — INT-002" as SUT_HR
+  component "COMP-004 Clocking Report Export — INT-003" as SUT_EXP
+  component "COMP-005 News — INT-004" as SUT_NEWS
+  component "COMP-006 Directory Search — INT-005" as SUT_DIR
+  component "COMP-007 Worker Category — INT-006" as SUT_CAT
+  component "COMP-008 Authorisation — INT-007" as SUT_AUTH
+  component "COMP-009 Audit Trail — INT-008" as SUT_AUDIT
+  component "COMP-010 AD Directory Gateway — INT-009" as SUT_LDAP
+  component "COMP-011 Portal Data Store — PostgreSQL 18" as SUT_DB
+}
+
+CASES --> DRV_CLK
+CASES --> DRV_JS
+CASES --> DRV_PAGE
+CASES --> DRV_HRC
+CASES --> DRV_CSV
+CASES --> DRV_AUD
+CASES --> DRV_NEWS
+CASES --> DRV_CAT
+CASES --> HAR_MIG
+CASES --> HAR_CHK
+CASES --> HAR_LDAP
+CASES --> HAR_OIDC
+
+DRV_CLK --> SUT_CLK
+DRV_JS --> SUT_PAGES
+DRV_PAGE --> SUT_PAGES
+DRV_HRC --> SUT_HR
+DRV_CSV --> SUT_EXP
+DRV_AUD --> SUT_DB
+DRV_NEWS --> SUT_NEWS
+DRV_CAT --> SUT_CAT
+HAR_MIG --> SUT_DB : migration applied, constraints fire
+HAR_CHK --> SUT_DB : the CHECKs, the keys and the trigger fire
+HAR_LDAP --> SUT_LDAP : LDAP bind and search over the wire
+HAR_OIDC --> SUT_AUTH : OIDC sign-in and the HR group claim
+SUT_DIR --> SUT_LDAP
+SUT_EXP --> SUT_LDAP : resolves FullName
+SUT_EXP --> SUT_DB
+SUT_HR --> SUT_DB
+SUT_HR --> SUT_AUDIT
+SUT_NEWS --> SUT_DB
+SUT_NEWS --> SUT_AUDIT
+SUT_CAT --> SUT_DB
+SUT_CAT --> SUT_AUDIT
+SUT_AUDIT --> SUT_DB
+
+note bottom of HAR_LDAP
+  A directory the gateway binds to — not an object that implements
+  IADDirectoryRead in process: an impersonating stand-in exercises
+  nothing (R001). Its write counter answers TC-080 and TC-090.
+end note
+note bottom of SUT_DB
+  Ephemeral PostgreSQL 18 with 0001_baseline applied. The unique
+  indexes, CHECKs and triggers fire rather than being read as SQL
+  text (R008, CON-013).
+end note
+note bottom of HAR_OIDC
+  Placeholder issuer, client id and secret from configuration —
+  never the real Keycloak (CON-017). A second claim set without the
+  HR group is the employee session TC-038 and TC-039 use, a
+  claim-absent session is TC-069, and a short-expiry session is what
+  TC-047 and TC-067 need.
+end note
+note bottom of CASES
+  Hosted CI of the SCM provider builds and tests only, holds no
+  production credential and never deploys (CON-015).
+end note
+@enduml
+```
+
+### Test design workflow
+
+```plantuml
+@startuml
+title Portal — test design workflow: from a selected use case to a Test Case handed to the Tester
+
+start
+:Use case selected for this iteration —\nUC-001, UC-007, UC-009 (Iteration Plan, Construction C-1);
+
+repeat
+  :Take one scenario — main flow, alternative or exception path;
+  if (does the scenario name a failure the portal could show?) then (no)
+    :Drop it — a test that cannot fail proves nothing;
+  else (yes)
+    :Assign TC-NNN;
+    :Write the preconditions, the input data,\nthe expected outcome and the pass/fail criterion;
+    :Name the observable interface point — INT-NNN,\nscreen or table — the outcome is read from;
+    if (is the evidence a human measurement\non the corporate network?) then (yes)
+      :Name the human round as the evidence source (R010);
+    else (no)
+      :Name the driver, the stand-in and the store\nthe case runs against (CON-017);
+    endif
+    :Register the Tests edge to the use case and to\nthe declared FR, NFR, AC, CON or R it verifies;
+    :Tag the suite, the level, the component under test\nand the regression flag;
+    :Name the assertion that decides the verdict —\na case without one is a gap, not coverage;
+  endif
+repeat while (another scenario of this use case?) is (yes) not (no)
+
+:Hand the catalog to the Tester —\nthe case is Designed, not executed and not passed;
+stop
+@enduml
+```
+
+### Test Case lifecycle
+
+```plantuml
+@startuml
+title Portal — Test Case lifecycle: Designed, Scripted, Executed, Passed | Failed | Blocked
+
+[*] --> Designed
+Designed : Test Designer writes TC-NNN — preconditions,\ninput data, expected outcome and the pass/fail criterion
+Designed --> Scripted : Tester automates the case against a driver\nand the CON-017 stand-ins, or binds it to a human round
+Scripted --> Blocked : no build run describes the then-head of main\n(the condition the Risk List's R011 row owns)
+Blocked --> Executed : a build run at the then-head exists and the case is run
+Scripted --> Executed : run against the build at the then-head of main
+Executed --> Passed : every step produced the expected outcome
+Executed --> Failed : an expected outcome was not produced
+Executed --> Blocked : the mechanism was never exercised —\na stand-in impersonated the adapter, or a constraint\nwas read as SQL text instead of fired
+Failed --> Reported : change request raised in the SCM issue tracker
+Reported --> Executed : the fix is integrated — the failing case\nand the iteration's regression set re-run
+Passed --> Executed : regression in every later iteration
+
+note right of Blocked
+  A case leaves Blocked only when the mechanism is actually run:
+  the LDAP gateway bound to a directory (R001), the migration
+  applied to PostgreSQL 18 (R008).
+end note
+note right of Failed
+  The defect ledger is the SCM issue tracker — one record
+  per defect, no second ledger.
+end note
+note bottom of Designed
+  A case restated on an approved change request returns to Designed:
+  TC-057 was restated on Issue 34 and its Fail verdict withdrawn.
+end note
+@enduml
+```
+
 ## Test Case Catalog
 Every case below states the failure it is built to find, its precondition, its input data, the expected outcome read at a named interface point, and the criterion that decides pass or fail.
 
