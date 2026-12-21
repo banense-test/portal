@@ -637,7 +637,7 @@ Source: the Construction iteration 1 close record — the Iteration Assessment, 
 
 ```plantuml
 @startuml
-title Portal — the two rules the Construction C-1 close set, and the stage each one sits inside
+title Portal — the rules the Construction C-1 close set, and the stage each one sits inside
 
 start
 
@@ -674,8 +674,22 @@ note right
   on build structure
 end note
 
+:any role writes an observed state — a tracker count, a PR state, a build state;
+
+if (was that state read in this turn?) then (yes)
+  :the state is cited with the read that produced it;
+else (no)
+  :read it live in the turn the section is written —
+   a state carried from an earlier turn is stale;
+endif
+note right
+  Test Evaluation Summary F10, occurrence 2 — the lead
+  cited a tracker read its owner had superseded on the
+  day it claimed freshness
+end note
+
 :Software Architect — Iteration Baseline Review reads the build tree
-for either mechanism before the iteration-close verdict;
+for a duplicate before the iteration-close verdict;
 
 stop
 
