@@ -1154,15 +1154,55 @@ MOD --> EFF : the metrics this review reports
 ```
 
 ### Code Reviewer lens
-<!-- review: Construction I1 -->
+<!-- review: Construction I2 -->
 
-#### PR approval loop (Construction iteration 1) — overall disposition
+**Summary judgment of this pass: REQUEST CHANGES on PR #39 — the one open build-structure blocker restated; no new defect from this lens; both prior records of this lens resolved and closed in the ledger.**
 
-<!-- review: Construction C-1 -->
+The pass in one view: the iteration-close vehicle PR #39 (`iteration/C1` → `main`) is the only reviewable PR in the queue (the six stale Elaboration vehicles stand excluded by Implementation Model#F2's close-without-merging order). Its productive code — the C-1 increment across ten modules of the Implementation View — conforms to the SAD and the Design Model on every check re-read this turn; its CI is green at the head (run 50843845889, `.github/workflows/ci.yml`, success, 766a61b2). The single failing module is `github/workflows/ci.yml` at the dead path: the defect the Software Architect's Iteration Baseline Review already named, whose one remediation (delete the dead-path copy, keep the declared pipeline) never executed. The terminal disposition therefore re-states the standing CHANGES_REQUESTED (review 6444229946)— approving over an open remediation would erase it. The gate re-runs on the PR as soon as the copy is deleted; nothing else needs to change.
 
-Disposition: **Approved** — both pull requests of this iteration's queue carry terminal decisions in the same turn their diffs were read (review 6441394007 on PR #36; review 6441397756 on PR #37), and the verdicts are persisted in the SCM review state.
+What closes the iteration: Implementation Model#F1 executes (delete + re-gate + merge + tag + green run at the then-head), Implementation Model#F2 executes (six stale vehicles closed without merging). No Critical finding stands on any artifact; no stakeholder question blocks this pass; no declared scope is cut (CON-016).
 
-- 0 Critical, 0 Major open of this lens. One prior Minor (Implementation Model#F10) re-recorded under its key — persisting on the integration line, its remediation delivered in this queue (PR #36), close on the merge with integration-line evidence. One Info observation (Implementation Model#F11) — optional polish, no gate.
-- What the two approvals release: the Integrator may merge both PRs into `iteration/C1` as the Construction iteration's first slice — UC-001 (clocking incl. the API-001 SS-01/409/400 answer set) and UC-007 (directory SS-01 state) — with the composition-root rule intact and the build green on both heads.
-- What this disposition is NOT: not the Construction milestone endorsement. The end-of-Construction review assesses the iteration's cumulative objectives later; no Pass here marks a milestone. The iteration-closing vehicle (if the Project Manager and Integrator open one) is a later queue, reviewed on its own diff.
-- Gate discipline held: every `ready-for-review` branch received exactly one PR with base = `iteration/C1`; no PR was left without a terminal state; the persisting finding was reconciled under its key, not duplicated; no cross-lens finding was touched.
+**Defect distribution of this pass:** 0 Critical, 0 Major, 0 Minor, 0 Info recorded as new; 2 prior records resolved (F10 occurrence 2, F11); 1 standing Major restated through its ledger row.
+
+```plantuml
+@startuml
+title Disposition — Construction iteration 2, Code Review pass: the path to the approval verdict
+
+object "PR #39 - iteration C1 close" as P {
+  productive code = 10 of 10 modules conformant
+  CI = green (run 50843845889)
+  verdict = REQUEST CHANGES (review 6444229946)
+}
+object "Blocker: Implementation Model#F1\ndead-path pipeline copy" as F1 {
+  owner = Implementer + Integrator
+  act = delete github/ dir, keep .github
+}
+object "Secondary: Implementation Model#F2\nsix stale vehicles" as F2 {
+  owner = the six branch owners
+  act = close without merging
+}
+object "Ledger: F10 and F11" as FFL {
+  status = both Resolved - verified at
+  shas f9509e4c / bbf7d0fb
+}
+object "Gate re-run" as G {
+  after F1 = Architect re-verdicts,
+  Integrator merges, tags, runs green
+  approval verdict = this lens next pass
+}
+
+P --> F1 : restated in the disposition
+F1 --> G : the one remediation
+F2 --> G : the open-PR surface reads the truth
+FFL ..> P : closed behind the merged state
+note bottom of G
+  APPLROVED is withheld here only because the standing
+  CHANGES_REQUESTED verdict on build structure is open;
+  every other check Pass. One act - the deletion - moves
+  the verdict.
+end note
+
+@enduml
+```
+
+**Entry criteria of this pass, recorded:** the review package read before the verdict (work-order artifacts, the ledger, the change-request state, the diff and the two integration-line files); the checklist applied module by module (10 of 10, each recorded Pass/Fail above); every prior record of this lens reconciled before new verdicts; the terminal disposition emitted in the same turn the diff was read.
