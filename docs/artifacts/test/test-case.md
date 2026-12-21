@@ -1417,7 +1417,7 @@ end note
 
 ### Verdicts — the catalog distribution
 
-**The distribution of record at Construction iteration 1 test execution.** Read at CI run 50816295162 on `iteration/C1` at e546217c: twenty-five Pass, none Fail, nineteen Partial, twenty-three Blocked, three Not run, and twenty-four Designed and not executed. TC-095..TC-103 are Designed and not executed — the screen of each lands with Construction C-2. The per-case verdict, the assertion that decides it, the ref it was read at and the change request behind every Partial and Blocked case stand in **Test Execution Findings — Construction iteration 1** above.
+**The distribution of record.** Read at CI run 50816295162 on `iteration/C1` at e546217c: twenty-five Pass, none Fail, nineteen Partial, twenty-three Blocked, three Not run. Thirty-three cases of the 103 are Designed and not executed — TC-071..TC-093 for the eight use cases Construction C-2 and C-3 build, TC-094 for the human round, and TC-095..TC-103 for the news family Construction C-2 delivers. The per-case verdict, the assertion that decides it, the ref it was read at and the change request behind every Partial and Blocked case stand in **Test Execution Findings — Construction iteration 1** above.
 
 ```plantuml
 @startuml
