@@ -3,122 +3,6 @@
 - Status: Draft — re-read at the Elaboration iteration 4 close
 - Milestone Target: Lifecycle Architecture (LCA)
 ## Risk Classification
-Every risk is scored on the risk-magnitude scale of the IARI baseline — probability 1–5 and impact 1–5, with the magnitude being the band the exposure (probability × impact) falls in. This register defines no scale of its own; it restates the baseline's scale for readability only. Magnitude is read off the exposure, never chosen.
-
-| Probability | Level | Means |
-|---|---|---|
-| 1 | Very low | 10 % or less |
-| 2 | Low | 11 % to 30 % |
-| 3 | Medium | 31 % to 50 % |
-| 4 | High | 51 % to 70 % |
-| 5 | Very high | More than 70 % |
-
-| Impact | Level | Means |
-|---|---|---|
-| 1 | Very low | No deviation from the plan worth recording |
-| 2 | Low | Extra work inside the current iteration; its objectives are still met |
-| 3 | Medium | An iteration objective slips to a later iteration the phase already plans |
-| 4 | High | The milestone slips: the phase needs an iteration it did not plan |
-| 5 | Very high | Success is endangered: a declared requirement or constraint can no longer be met as declared |
-
-| Magnitude | Exposure | Acceptance |
-|---|---|---|
-| High | 15–25 | Stakeholder's grant |
-| Significant | 9–12 | Stakeholder's grant |
-| Moderate | 5–8 | Project Manager |
-| Minor | 3–4 | Project Manager |
-| Low | 1–2 | Project Manager |
-
-**Granting instrument for the accepted risks of this register.** STK-001 pre-grants risk acceptance for R001, R002 and every team-identified risk whose mechanism is set by the declared constraints or lies outside the team's control (Infrastructure, HR, stakeholders) and that cannot be transferred, provided the treatment never cuts or defers declared scope; team-identified risks are adopted as first-class risks in the same numbering series (R003 onwards, in the order raised) so each carries a trace edge into the design. Each risk below states the class it falls in. No risk in this register is accepted on the Project Manager's authority alone; none requires a grant beyond the recorded policy. Two risks stand at High and accepted — R012 and R007, both under the recorded pre-grant — and R014 stands at Moderate, avoided by a stage.
-
-**Risks needing a development organization.** None. Every mechanism named below has an actor inside this project's declared constraints — the team working against the stand-ins of CON-017, the hosted CI, the human gates, or the declared data quality. No risk was retired as not applicable.
-
-**Risks retired by an artifact, a test result or an observation.** One: **R013**, retired at the Elaboration E-2 close on the Design Model's Design Packages and Classes section — CLS-025 AuditRecord and the AuditEntry command carry `SubjectNewsItemId`, `SubjectAdUserId` and `SubjectCalendarDate`, and INT-008 requires the subject of the event per `ck_audit_subject`. The cause named in the risk — a class and a contract with no subject attribute — is gone from that section, and nothing since restores it. **No risk is retired at this re-read** — no artifact, test result or observation removed the cause of any open risk.
-
-**The composition merged; the head does not carry it yet.** R014 was re-scored at this close and the re-scoring follows the same evidence discipline as the rest of the register: Issue #26 is closed `cr:complete` and PR #24 is merged into `iteration/E3` with its CI run green on the merged branch, so the three modules are composed over one composition root on the iteration branch; the iteration-close pull request PR #33 is open, and PRs #10, #12 #13 stand open on the superseded `iteration/E2` base. R014 therefore reads P2 × I4 = 8, Moderate, strategy `avoid`, its stage now PR #33 merged and the Integrator's Architecture Build behind it.
-
-**The three architectural mechanisms are not proven on the head.** The evidence state each carries is the owner register's record, cited and never restated: the **Test Evaluation Summary, Test Summary section** holds the executed evidence state of this mission, and the **Test Case artifact** holds the per-case verdict and the condition that decides it. This register states only its own fact: R001 (the empty AD attribute over the wire), R006 (the page script exercised) and R008 (the duplicate clocking POST rejected in the store) have no executed result behind them on the head of `main`. Issues #5, #6, #7, #17, #19, #28 and #35 stand open. R001, R006 and R008 stay open on that evidence rather than on the assumption.
-
-**The head of `main` carries no architectural mechanism.** The build observation that decides this is the R011 row's — the latest `main` run at the then-head against the declared build of record. R011's avoid stage — the Integrator's Architecture Build — has not executed, because no approved composition sits on the head for it to build.
-
-**What the E-3 milestone review left open on the design baseline.** The Reviewer lens's four contained findings — Software Architecture Document#F6, Design Model#F3, Design Model#F4 and Design Model#F5 — read closed in the findings ledger; the Code Reviewer's Implementation Model#F10 (a Minor, the clocking POST endpoint missing the claim-absent half of SS-01) stands open against the Implementer and is the Test Designer's gap row 20. None names a scope change and none raises a risk.
-
-**The audit subject edges are clean in the trace graph.** The fifteen Realizes edges of CLS-025, INT-008 and ACL-014 to UC-003, UC-004, UC-005, UC-008 and UC-011 read in the trace graph with no SUSPECT marker. No SUSPECT trace is open at this re-read.
-
-**The LCA milestone is not passed and the phase takes a fourth iteration.** Gate B was asked once and refused at the E-1 close; the LCA milestone review at the E-2 close returned Not Accepted; the review at the E-3 close returned Not Accepted; the review at this E-4 close has not yet run. R012 stands open, and the remedy the policy names is another iteration of the phase. No re-scoring here retires a risk, cuts declared scope or defers it.
-
-**What the measured actuals say about spend and about the gate.** The system records the measured actual of each phase to date in two currencies, reported apart and never summed: **Inception** — 3 iterations, 21,539,828 tokens of agent work, 1.2 h of agent elapsed time, 60 min of stakeholder queue time; **Elaboration** — 3 iterations, 62,357,309 tokens of agent work, 2.7 h of agent elapsed time, 0 s of stakeholder queue time. No per-iteration figure is recorded and none is quoted. R007 stays High: the phase's three recorded iterations spent roughly three times the whole Inception phase, the phase has run a fourth, and the milestone is still not passed. No token cap exists (CON-016) and none is set.
-
-**Risks raised across the project.** Fourteen: the two declared inputs R001 and R002, and the twelve team-identified risks R003–R014.
-
-```plantuml
-@startuml
-title Portal — Risk List structure: scoring, magnitude band and response
-
-class "Risk" as RISK {
-  +id : RNNN
-  +description : text
-  +probability : 1..5
-  +impact : 1..5
-  +exposure : probability x impact
-  +magnitude : Magnitude
-  +strategy : avoid | transfer | accept
-  +owner : role
-  +mitigationAction : text
-  +contingency : text
-  +stakeholderGrant : text
-  +status : Open | Accepted | Retired
-}
-
-class "ProbabilityLevel" as P {
-  +1 Very low  : 10% or less
-  +2 Low       : 11-30%
-  +3 Medium    : 31-50%
-  +4 High      : 51-70%
-  +5 Very high : more than 70%
-}
-
-class "ImpactLevel" as I {
-  +1 Very low  : no deviation worth recording
-  +2 Low       : extra work inside the iteration
-  +3 Medium    : an iteration objective slips
-  +4 High      : the milestone slips
-  +5 Very high : success is endangered
-}
-
-class "MagnitudeBand" as M {
-  +High         : exposure 15-25
-  +Significant  : exposure 9-12
-  +Moderate     : exposure 5-8
-  +Minor        : exposure 3-4
-  +Low          : exposure 1-2
-}
-
-class "ThreatenedElement" as T {
-  +element : FR / NFR / CON / AC / UC
-}
-
-RISK --> P : scored on
-RISK --> I : scored on
-RISK --> M : exposure = P x I\nband read off
-RISK --> T : DependsOn (Traces To)
-
-note right of RISK
-  Scale is the risk-magnitude scale of the IARI baseline
-  (probability 1-5 x impact 1-5; magnitude is the band of the product).
-  This register defines none of its own.
-  A declared risk with no stated probability or impact
-  is unscored until the Project Manager scores it.
-end note
-note right of M
-  accept on High or Significant is the stakeholder's grant.
-  Here it is exercised through the recorded pre-granted
-  risk acceptance policy of STK-001, whose class each such
-  risk names — never self-granted.
-end note
-@enduml
-```
-
 ```plantuml
 @startuml
 title Portal — Risk List re-read at the Elaboration E-4 close: what stands against each risk
@@ -126,10 +10,11 @@ title Portal — Risk List re-read at the Elaboration E-4 close: what stands aga
 skinparam classAttributeIconSize 0
 
 class "R014 — the three branches merge into one line" as R14 {
-  scoring : P4 x I4 = 16, High, avoid
+  scoring : P2 x I4 = 8, Moderate, avoid — re-scored at this close
   evidence : PR 24 merged into iteration/E3 over one composition root,
-  Issue 26 closed cr:complete; PR 33 (iteration/E3 to main) is open;
-  PRs 10, 12 and 13 stand open on the superseded iteration/E2 base
+  Issue 26 closed cr:complete, CI run 50773104620 green on the merged branch;
+  PR 33 (iteration/E3 to main) is open; PRs 10, 12 and 13 stand open on the
+  superseded iteration/E2 base
   verdict : OPEN — the avoid stage executed on the iteration branch and not on the head
 }
 
@@ -196,58 +81,11 @@ note bottom of R13
   Thirteen risks stand open and one is retired.
   This re-read retires none: no artifact, test result or observation
   removed the cause of any open risk.
+  R014 is the one re-scoring this close: the composition merged onto the
+  iteration branch and the merge to the head is open.
 end note
 @enduml
 ```
-
-### How each risk in this register is answered
-
-```plantuml
-@startuml
-title Portal — how each risk in this register is answered
-
-start
-
-:Risk identified — declared input or team-identified;
-
-if (does its mechanism need a development organization —
-staffing, skills, morale, friction between people?) then (yes)
-  :RETIRE as not applicable — record the reason;
-else (no — every mechanism has an actor in this project)
-  :score probability 1..5 and impact 1..5 on the IARI baseline's scale;
-  :magnitude = the band of the product — never chosen;
-
-  if (strategy is avoid?) then (yes)
-    :name the stage whose work removes the cause —
-    its phase, its role and what it produces there;
-  elseif (strategy is transfer?) then (yes)
-    :name who bears the risk instead;
-  else (accept)
-    :state the mitigation action and the contingency plan;
-    if (magnitude is High or Significant?) then (yes)
-      :the stakeholder's grant, cited verbatim;
-      if (the recorded risk acceptance policy covers its class?) then (yes)
-        :the pre-grant is the granting answer — cite the class;
-      else (no)
-        :ask the stakeholder in the round the risk is raised;
-        :stays OPEN until answered — never self-granted;
-      endif
-    else (no — Moderate, Minor, Low)
-      :acceptance is the Project Manager's;
-    endif
-  endif
-endif
-
-:numbered in the declared series — R001, R002 declared
-and R003 onwards in the order raised;
-
-:model_add_trace DependsOn — RNNN to each element
-its mechanism threatens;
-
-stop
-@enduml
-```
-
 ## Risk Register
 | ID | Risk | P | I | Exposure | Magnitude | Strategy | Traces To |
 |---|---|---|---|---|---|---|---|
