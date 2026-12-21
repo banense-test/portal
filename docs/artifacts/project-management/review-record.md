@@ -14,13 +14,13 @@
 - Milestone Target: initial Operational Capability (IOC) — not achieved
 
 ### Review Coordinator lens
-<!-- review: Construction I1 -->
+<!-- review: Construction I2 -->
 
-<!-- review: Construction I1 -->
+<!-- review: Construction I2 — IOC milestone review, moderation round 1 of at most 3 -->
 
 - Phase: Construction
-- Status: Draft — IOC milestone review, Construction iteration 1; moderation round 2 of at most 3 closed, both round-1 concerns answered upheld and verified — the moderation is satisfactory
-- Milestone Target: Initial Operational Capability (IOC) — NOT achieved; the gate is asked once, by the Management Reviewer, after a satisfactory moderation and the convergence chain's re-run
+- Status: Draft — IOC milestone review, Construction iteration 2; moderation round 1 closed, 3 concerns raised and routed to the Reviewer lens, answers pending — the moderation is not yet satisfactory
+- Milestone Target: Initial Operational Capability (IOC) — NOT achieved; no entry here marks it achieved
 
 ### Code Reviewer lens
 <!-- review: Construction I2 -->
