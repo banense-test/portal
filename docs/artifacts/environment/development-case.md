@@ -162,23 +162,23 @@ Project-specific templates and forms — each is a departure the discipline expe
 - **One fact, one place.** An artifact states the observed state it owns — the Risk List owns the build observation on its R011 row, the Test Case artifact owns every per-case verdict, the Test Evaluation Summary owns the mission verdict and the executed evidence state — and every other artifact cites it by id. No artifact restates a value another artifact owns: a summary carries the pointer, never the tally. No diagram title carries an iteration stamp: Document Control alone carries the dating.
 - **Traceability** is written once, in the row of the more concrete element's author (§6.2 of the baseline); an owner's table never copies an edge into `Traces To` except `DependsOn`. This document carries none.
 ## Optional Artifact Triggers
-All six OPTIONAL artifacts were re-evaluated against the artifacts this Elaboration iteration baselined — the Software Architecture Document, its twelve components, the four record families and the Deployment view. None fires. The evaluation is re-run every iteration and recorded with the optional-artifact trigger record; the roles that read it are the optional-generator roles.
+All six OPTIONAL artifacts were re-evaluated for Construction iteration 1 against the artifacts now baselined — the Software Architecture Document, its twelve components, the four record families and the Design Model's physical schema. None fires. The evaluation is re-run every iteration and recorded with the optional-artifact trigger record; the roles that read it are the optional-generator roles.
 
 **Glossary — NOT TRIGGERED.** No specialist vocabulary requiring stakeholder-validated definitions is declared. The closed value lists (CON-005 four worker categories, CON-021 four news categories) are constraints in the Supplementary Specification, not a glossary.
 
-**Architectural Proof-of-Concept — NOT TRIGGERED.** The Elaboration half of the condition holds; the second half does not, as the Software Architecture Document's Top technical risks records it. No risk's retirement mode in the Risk List is a candidate comparison: each architectural risk has one decided mechanism, retired either by the real mechanism built in `src/` (R001, R006, R008 — *single-mechanism*, evolutionary, the code becomes the Construction baseline) or by reasoning against the declared constraints (R003, R009 — *analysis-only*). No two mechanisms compete anywhere in this architecture, so there is no candidate set for a proof-of-concept artifact to carry; the acceptance criterion that retires each risk is stated on the risk's row of that table and is executed by the Implementer and Tester in this iteration. Should a later iteration introduce a competing set of mechanisms, the trigger re-evaluates on that Risk List.
+**Architectural Proof-of-Concept — NOT TRIGGERED.** The condition names the Elaboration phase, and Elaboration is closed; on the register the retirement-mode question is settled as well — no risk's retirement mode in the Risk List is a candidate comparison. Each architectural risk has one decided mechanism, retired either by the real mechanism built in `src/` (R001, R006, R008 — *single-mechanism*) or by reasoning against the declared constraints (R003, R009 — *analysis-only*). No two mechanisms compete anywhere in this architecture, so there is no candidate set for a proof-of-concept artifact to carry. Should a later iteration introduce a competing set of mechanisms, the trigger re-evaluates on that Risk List.
 
 **Data Model — NOT TRIGGERED.** No data migration is in scope (CON-018: the portal starts empty), and the entity count is four record families — not above ten: clocking, news item, worker-category link, audit. The column-level physical design is the Database Designer's and it is stated inside the Design Model (four tables TBL-001..TBL-004, constraints, indexes, triggers, privileges), which is where the persistence model lives when this trigger does not fire.
 
-**Deployment Model — NOT TRIGGERED.** The Elaboration half of the condition holds and the topology half does not: one internal Windows Server estate operated by Infrastructure (CON-010, CON-013) carrying the one ASP.NET Core application and one PostgreSQL instance, with no cluster, no second environment that this project deploys to (CI never deploys — CON-015) and no node outside the corporate network (CON-014, NFR-007). Deployment is a section of the Software Architecture Document; the Deployment Manager's topology output is that section.
+**Deployment Model — NOT TRIGGERED.** The condition names the Elaboration phase, and Elaboration is closed; the topology half does not hold either — one internal Windows Server estate operated by Infrastructure (CON-010, CON-013) carrying the one ASP.NET Core application and one PostgreSQL instance, with no cluster, no second environment that this project deploys to (CI never deploys — CON-015) and no node outside the corporate network (CON-014, NFR-007). Deployment is a section of the Software Architecture Document; the Deployment Manager's topology output is that section.
 
 **User-Interface Prototype — NOT TRIGGERED.** The visual layer is fixed and mandatory — `docs/inputs/employee-portal-design.html` (CON-019) — and NFR-008, NFR-009 settle contrast, focus, target size, keyboard operability and language. The Design Model's boundary classes and navigation map are drawn against that design; a prototype would elicit nothing the stakeholder has not already fixed.
 
-**Test Plan — NOT TRIGGERED.** No formal delivery, regulatory audit or contractual test reporting is declared. NFR-003 states no external compliance regime applies and no retention period is mandated, and it explicitly excludes an in-portal audit view. The Iteration Plan defines per-iteration testing scope; the Test Evaluation Summary carries the mission and the first executed results.
+**Test Plan — NOT TRIGGERED.** No formal delivery, regulatory audit or contractual test reporting is declared. NFR-003 states no external compliance regime applies and no retention period is mandated, and it explicitly excludes an in-portal audit view. The Iteration Plan defines per-iteration testing scope; the Test Evaluation Summary carries the mission and the executed results.
 
 ```plantuml
 @startuml
-title Portal — optional artifact triggers (evaluated against the Elaboration baseline) and discipline activation
+title Portal — optional artifact triggers (re-evaluated at Construction iteration 1) and discipline activation
 
 package "Inactive on Portal" {
   class "Business Modeling discipline" as BM
@@ -196,25 +196,26 @@ package "OPTIONAL artifacts — all NOT TRIGGERED" as OPT {
   class "Test Plan" as TP
 }
 note right of GL : no specialist vocabulary requiring\nstakeholder-validated definitions
-note right of POC : no risk retired by a candidate comparison —\none decided mechanism per risk, built in src/\nor reasoned (SAD Top technical risks)
-note right of DM : four record families; no migration\n(CON-018). Physical design sits in the\nDesign Model (TBL-001..TBL-004)
-note right of DEP : one internal estate, one PostgreSQL\ninstance, one deployed environment —\nthe SAD Deployment View
+note right of POC : its condition names Elaboration, now closed —\nand no risk is retired by a candidate comparison
+note right of DM : four record families; no migration (CON-018);\nphysical design sits in the Design Model\n(TBL-001..TBL-004)
+note right of DEP : its condition names Elaboration, now closed —\nand the topology is one internal estate,\none PostgreSQL instance
 note right of UIP : CON-019 design is fixed and mandatory
 note right of TP : no formal delivery, audit or\ncontractual test reporting
 
-package "Active disciplines — per canonical matrix" as ACT {
-  class "Requirements — High" as RQ
-  class "Analysis & Design — Critical" as AD
-  class "Implementation — Medium" as IM
-  class "Test — Medium" as TS
-  class "Deployment — Low" as DP
-  class "Cfg & Change Mgmt — Medium" as CM
-  class "Project Management — Medium" as PM
-  class "Environment — Medium" as EN
+package "Active disciplines — Construction, per canonical matrix" as ACT {
+  class "Requirements — Medium" as RQ
+  class "Analysis & Design — High" as AD
+  class "Implementation — Critical" as IM
+  class "Test — Critical" as TS
+  class "Deployment — Medium" as DP
+  class "Cfg & Change Mgmt — High" as CM
+  class "Project Management — High" as PM
+  class "Environment — Low" as EN
 }
-note bottom of ACT : Elaboration intensities, canonical matrix
+note bottom of ACT : Construction intensities, canonical matrix
 @enduml
 ```
+
 ## Roles and Ownership
 The 26-role roster and the fixed primary ownership per artifact are the baseline's; this project neither merges nor reassigns them.
 
