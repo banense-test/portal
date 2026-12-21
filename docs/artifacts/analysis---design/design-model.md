@@ -3751,10 +3751,14 @@ note bottom of DIR
 end note
 note bottom of REP
   The ExportMonthAsync control is rendered on this page and on
-  CLS-002's history card; both call INT-003 and enter no screen —
-  the refusals of UC-009 A7 (directory unreachable) and of
-  UC-009 A8 / UC-010 A6 (month not a calendar month) are inline
-  states of the page.
+  CLS-002's history card; both call INT-003 and enter no screen.
+  The refusals are inline states of this page: the directory
+  unreachable (UC-009 A7), and a month reference that is absent or
+  is not a calendar month — month outside 1..12, or year not a
+  four-digit year (UC-009 A8, UC-010 A6). No month is preselected
+  and none is resolved from the UTC date, the Europe/Madrid date or
+  any other instant: an absent month is refused, never defaulted,
+  and INT-003 is not called (TC-057).
 end note
 note bottom of ICLK
   No boundary class reaches COMP-009 Audit Trail, COMP-010 AD
@@ -3769,12 +3773,12 @@ end note
 | Class | Screen | Serves | Calls |
 |---|---|---|---|
 | CLS-001 SignInPage | Sign-in | every use case (SS-01) | Keycloak OIDC redirect |
-| CLS-002 ClockingView | Clocking view (Home) | UC-001; the featured banner of UC-002; the HR export entry of UC-009 and its malformed-month refusal (UC-009 A8) | INT-001 Clocking, INT-004 News, INT-003 ClockingExport |
+| CLS-002 ClockingView | Clocking view (Home) | UC-001; the featured banner of UC-002; the HR export entry of UC-009 and its inline refusal of an absent or malformed month (UC-009 A8) | INT-001 Clocking, INT-004 News, INT-003 ClockingExport |
 | CLS-003 NewsView | News view | UC-002 | INT-004 News |
 | CLS-004 DirectoryView | Directory view | UC-007; the category control of UC-008 | INT-005 DirectorySearch, INT-006 CategoryRegistry |
 | CLS-005 NewsAdminView | News view — HR | UC-004, UC-005, UC-006 | INT-004 News |
 | CLS-006 NewsFormPage | News form — HR | UC-003, UC-004, UC-006 | INT-004 News |
-| CLS-007 ClockingReportPage | Clocking report — HR | UC-010, UC-009, and the inline refusals of UC-009 A7 / A8 and UC-010 A6 | INT-002 HRClocking, INT-003 ClockingExport |
+| CLS-007 ClockingReportPage | Clocking report — HR | UC-010, UC-009, and the inline refusals of UC-009 A7 / A8 and UC-010 A6 — the month reference is refused when it is absent from the request or is not a calendar month | INT-002 HRClocking, INT-003 ClockingExport |
 | CLS-008 CorrectionFormPage | Correction form — HR | UC-011 | INT-002 HRClocking |
 | CLS-009 NoConnectionView | No connection — News and Directory | UC-002 A3, UC-007 A2 | none — nothing is cached (AC-005) |
 | CLS-010 SessionExpiredPage | Session expired | every use case (SS-01) | re-authenticate |
@@ -3820,7 +3824,7 @@ Home --> Refused : press answered 4xx — a rule refusal (CON-001: complete pair
 Home --> Held : INT-001 RecordPressAsync not answered — network down or 5xx (AC-005)
 Home --> Home : Export CSV — guard: HR AD group, INT-003 ExportMonthAsync returns the CSV
 Home --> Home : Export CSV refused — directory unreachable, no file produced (UC-009 A7)
-Home --> Home : Export CSV refused — month not a calendar month, inline, nothing read (UC-009 A8)
+Home --> Home : Export CSV refused — month absent or not a calendar month, refused inline, no month preselected, nothing read (UC-009 A8)
 
 Held --> Home : INT-001 RecordPressAsync answered within 5 min (WasDuplicate true or false — SS-08)
 Held --> Held : retry — same client timestamp, same idempotency key (SS-08)
@@ -3870,7 +3874,7 @@ Report --> NewsAdmin : sidebar Publish news — guard: HR AD group
 Report --> Report : change the calendar month — INT-002 MonthOverviewAsync
 Report --> Report : Export CSV — guard: HR AD group, INT-003 ExportMonthAsync returns the CSV
 Report --> Report : Export CSV refused — directory unreachable, no file produced (UC-009 A7)
-Report --> Report : month not a calendar month — refused inline, nothing read, no file (UC-009 A8, UC-010 A6)
+Report --> Report : month absent or not a calendar month — refused inline, no month preselected, nothing read, no file (UC-009 A8, UC-010 A6)
 Report --> Corr : Correct or insert clocking — guard: HR AD group
 
 Corr --> Report : saved — INT-002 CorrectAsync / InsertAsync answered; audit row appended with previous value and reason (SS-03); the day exports Corrected = Y (SS-07)
@@ -3926,12 +3930,16 @@ note bottom of Report
   Both export refusals are inline states: the page stays rendered
   and shows the refusal in place — the directory unreachable
   (UC-009 A7) and the month not a calendar month (UC-009 A8,
-  UC-010 A6). No separate screen is entered, nothing is read,
-  no partial file is produced, never an unhandled error. The
-  Export CSV control is reachable from two screens — this page
-  and the clocking view's history card — both call INT-003
-  ExportMonthAsync (CLS-002, CLS-007); SEQ-003 draws the CLS-007
-  lifeline and the CLS-002 entry is the same collaboration.
+  UC-010 A6). An absent month reference is refused the same way:
+  this page preselects no month, and no month is resolved from
+  the UTC date or the Europe/Madrid date, so the export of a month
+  nobody asked for is never produced (TC-057). No separate screen
+  is entered, nothing is read, no partial file is produced, never
+  an unhandled error. The Export CSV control is reachable from two
+  screens — this page and the clocking view's history card — both
+  call INT-003 ExportMonthAsync (CLS-002, CLS-007); SEQ-003 draws
+  the CLS-007 lifeline and the CLS-002 entry is the same
+  collaboration.
 end note
 note bottom of SignIn
   The clocking view is the first screen after sign-in —
@@ -3962,7 +3970,7 @@ Every state of the map is reached, exits, and names its boundary class and the i
 | Dir | CLS-004 DirectoryView | Home, News, NewsAdmin, Report, OffDir | Home, News, NewsAdmin, Report, OffDir, Expired; itself on a search, a filter or a category write | INT-005, INT-006 (HR only), INT-007 |
 | NewsAdmin | CLS-005 NewsAdminView | Home, News, Dir, Report, NewsForm | Home, News, Dir, Report, NewsForm, Expired; itself on unpublish and feature | INT-004, INT-007 |
 | NewsForm | CLS-006 NewsFormPage | NewsAdmin — publish or edit | NewsAdmin; itself on a refusal | INT-004, INT-007 |
-| Report | CLS-007 ClockingReportPage | Home, News, Dir, NewsAdmin, Corr | Home, News, Dir, NewsAdmin, Corr, Expired; itself on a month change, on Export CSV and on both inline refusals — directory unreachable and month not a calendar month | INT-002, INT-003, INT-007 |
+| Report | CLS-007 ClockingReportPage | Home, News, Dir, NewsAdmin, Corr | Home, News, Dir, NewsAdmin, Corr, Expired; itself on a month change, on Export CSV and on both inline refusals — directory unreachable, and the month reference absent or not a calendar month | INT-002, INT-003, INT-007 |
 | Corr | CLS-008 CorrectionFormPage | Report | Report; itself on a refusal | INT-002, INT-007 |
 | OffNews | CLS-009 NoConnectionView | News | News; Expired | none — no call is made |
 | OffDir | CLS-009 NoConnectionView | Dir | Dir; Expired | none — no call is made |
@@ -3993,7 +4001,7 @@ Every state of the map is reached, exits, and names its boundary class and the i
 | Report → Corr → Report | SEQ-004 design-level (UC-011) | INT-002 `CorrectAsync` / `InsertAsync`; one `ClockingCorrected` audit row with the worker and the calendar date as its subject, in the same transaction; the original row is never updated or deleted — the correction appends a superseding row (CON-002) |
 | Report → Report on a month change | SEQ-008 design-level (UC-010) | INT-002 `MonthOverviewAsync`; the view changes nothing — no write operation is reachable from this state (FR-010) |
 | Report → Report and Home → Home on Export CSV | SEQ-003 design-level (UC-009) | INT-003 `ExportMonthAsync`; a directory that cannot resolve `FullName` refuses inline with no partial file, on either screen |
-| Report → Report and Home → Home on a malformed month | the parameter check of CLS-007 ClockingReportPage and CLS-002 ClockingView before any call (UC-010 A6, UC-009 A8) | the (year, month) pair is checked before INT-002 or INT-003 is called: the month within 1–12 and the year a four-digit year. A pair that is absent or outside those ranges is refused inline — the page stays rendered, no interface operation is called, nothing is read, no file is produced, and the refusal never surfaces as an unhandled error. Neither INT-002 `MonthOverviewAsync` nor INT-003 `ExportMonthAsync` carries this precondition in the Interface Contracts, so the guard is the page's and the page states the refusal itself |
+| Report → Report and Home → Home on an absent or malformed month reference | the parameter check of CLS-007 ClockingReportPage and CLS-002 ClockingView before any call (UC-010 A6, UC-009 A8, TC-057) | the month reference is read from the request and checked before INT-002 or INT-003 is called: a month within 1–12 and a four-digit year, and the pair present at all. An absent pair preselects nothing — no month is resolved from the UTC date, the Europe/Madrid date or any other instant — and a pair outside those ranges is refused the same way: the page stays rendered, no interface operation is called, nothing is read, no file is produced, and the refusal never surfaces as an unhandled error. Neither INT-002 `MonthOverviewAsync` nor INT-003 `ExportMonthAsync` carries this precondition in the Interface Contracts, so the guard is the page's and the page states the refusal itself |
 | News → OffNews, Dir → OffDir | SEQ-006 and SEQ-002 design-level | the no-connection state caches nothing and returns only to the screen that raised it (AC-005) |
 | Home → Home on a press; Home → Held | SEQ-001 design-level (UC-001) | INT-001 `RecordPressAsync(account, kind, pressedAtUtc, idempotencyKey)`; a repeated key returns `WasDuplicate = true` and writes nothing — one arrival at Home either way, so the map draws no second return path |
 | Home → Refused, and Held → Refused on a 4xx answer | INT-001 `RecordPressAsync` precondition and postcondition (CON-001); SS-01; `src/Portal.Web/wwwroot/js/clocking-retry.js` | the operation's answers, branched by class: a 4xx answer is the server's decision on this press and is permanent. It carries both a rule refusal (CON-001 — a complete pair already exists, or a Clock Out with no open pair) and the session's answer (SS-01 — no authenticated caller). Either way the pending press in CLS-011 is cleared, the notice states the server's reason once, and nothing is retried; the state is inline on CLS-002 and never the ToHR notice, which belongs to the expired retry window (AC-005). A 5xx answer and a failed fetch are the transient class and stay in Held |
@@ -4015,7 +4023,7 @@ Every state of the map is reached, exits, and names its boundary class and the i
 | A pending press belongs to the session that made it | CLS-011 single localStorage key, read at page start (SS-01, AC-005) | the `SignIn → Home` transition: a press left by a previous session is discarded at sign-in and never delivered under the new employee's session — no clocking row for either employee |
 | The recorded instant is the press instant, dated in Europe/Madrid | INT-001 `RecordPressAsync` accepts the client `pressedAtUtc`; API-001's `pressedAtUtc` rule; the calendar date derives from it (CON-008, AC-005) | the `Held → Home` and `Held → Held` transitions: a press timestamped away from the server's clock is recorded as sent, and a press at 23:58 stays on its own calendar date (CON-001) |
 | The export entry appears on two screens, and so do its refusals | CLS-002 history card and CLS-007 report page, both calling INT-003 | two self-transitions — Home → Home and Report → Report — on the same interface operation and on both of its inline refusals |
-| A (year, month) pair that is absent or is not a calendar month is refused inline before any read | the parameter check of CLS-007 ClockingReportPage and CLS-002 ClockingView before the call (UC-010 A6, UC-009 A8) | the two self-transitions `Home → Home` and `Report → Report` on the malformed-month refusal; month within 1–12 and a four-digit year, checked before INT-002 or INT-003 is called; the page stays rendered, nothing is read, no file is produced, never an unhandled error |
+| A month reference that is absent, or is not a calendar month, is refused inline before any read | the parameter check of CLS-007 ClockingReportPage and CLS-002 ClockingView before the call (UC-010 A6, UC-009 A8, TC-057) | the two self-transitions `Home → Home` and `Report → Report` on the refusal; month within 1–12, year a four-digit year, and the pair present at all. An absent pair preselects no month — none is resolved from the UTC date, the Europe/Madrid date or any other instant — checked before INT-002 or INT-003 is called; the page stays rendered, nothing is read, no file is produced, never an unhandled error |
 | A correction appends a superseding row and never edits the original | INT-002 `CorrectAsync` / `InsertAsync` (CON-002) | `Corr → Corr` on a refusal covers a correction with no original to supersede, a second pair that day, a time across midnight and an empty reason; none of them leaves the form |
 | The oversight view opens no write path | INT-002 `MonthOverviewAsync` is a read (FR-010) | every exit of Report that writes goes through Corr; the only other self-transition on Report is the export, which reads |
 | A category write is refused outside the four declared values | INT-006 `AssignAsync` precondition (CON-005) | `Dir → Dir` returns to the same state with the entry unchanged; no screen adds, renames or deletes a value |
@@ -4033,7 +4041,7 @@ The conventions every screen follows. The visual layer is fixed by `docs/inputs/
 | Action naming | Clock In / Clock Out for the clocking button; Publish / Edit / Unpublish / Feature for news; Export CSV for the report; Save correction for a correction. One verb per action, same word on the button and in any message | CON-019 |
 | Primary action placement | One primary action per screen, in the card header or the form footer; Cancel always to its left | CON-019 |
 | Confirmation | The clocking confirmation states the recorded time in Europe/Madrid; a news, category or correction confirmation states the audit-bearing outcome (published, hidden, featured, corrected, category saved) | NFR-001, CON-008, SS-03 |
-| Refusal stays inline | A refused submit never navigates: the form stays rendered with the entered values and the reason, and nothing is written or audited. The same holds for the refused clocking press on the clocking card, and for the two export refusals on both screens that offer the export — the directory unreachable, no file produced (UC-009 A7), and a month that is not a calendar month, nothing read and no file produced (UC-009 A8, UC-010 A6). None surfaces as an unhandled error | CON-001, CON-005, CON-021, UC-009 A7, UC-009 A8, UC-010 A6 |
+| Refusal stays inline | A refused submit never navigates: the form stays rendered with the entered values and the reason, and nothing is written or audited. The same holds for the refused clocking press on the clocking card, and for the two export refusals on both screens that offer the export — the directory unreachable, no file produced (UC-009 A7), and a month reference that is absent or is not a calendar month: the page preselects no month, resolves none from the UTC date or the Europe/Madrid date, reads nothing and produces no file (UC-009 A8, UC-010 A6). None surfaces as an unhandled error | CON-001, CON-005, CON-021, UC-009 A7, UC-009 A8, UC-010 A6 |
 | Empty and blank values | An absent value renders as the em dash (—), never as a zero, a dash-string or an invented default — an employee with no category, an empty extension, a missing clock-out | CON-005, R001, SS-07 |
 | Category vocabulary | Worker category: Full-time, Part-time, Contractor, Intern; news category: General, HR, IT, Events. Never abridged, never reordered, never extended | CON-005, CON-021 |
 | Closed lists on screen | Categories appear as a select or filter chips over the four declared values; no screen adds, renames or deletes a value | CON-005, CON-021 |
