@@ -1,7 +1,7 @@
 ## Document Control
-- Phase: Elaboration
-- Status: Draft — Elaboration iteration 4
-- Milestone Target: Lifecycle Architecture (LCA)
+- Phase: Construction
+- Status: NeedsRework — Construction iteration 1
+- Milestone Target: Initial Operational Capability (IOC)
 ## Use-Case Diagram
 ```plantuml
 @startuml
