@@ -378,111 +378,129 @@ end note
 ```
 
 ### Review Coordinator lens
-<!-- review: Elaboration I4 -->
+<!-- review: Construction I1 -->
 
-**[FINDINGS] read=Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Iteration Assessment, Review Record, Design Model, Test Case, Change Request, Implementation Model; unread=none; open Critical=0, open Major=4 [Review Record#F2 · Management Reviewer; Design Model#F6 · Reviewer; Use-Case Model#F6 · Reviewer; Test Case#F2 · Reviewer], open Minor=6 [Implementation Model#F10 · Code Reviewer; Test Evaluation Summary#F10 · Reviewer; Vision#F2 · Reviewer; Risk List#F4 · Management Reviewer; Iteration Plan#F3 · Management Reviewer; Iteration Assessment#F5 · Management Reviewer]**
+<!-- review: Construction I1 -->
 
-The counts are copied from the findings ledger read this round (read_artifact_findings, omnibus; Implementation Model by name). None unread, none closed-mislabeled: the E-3 generation of findings — Software Architecture Document#F6, Design Model#F3/#F4/#F5, Test Evaluation Summary#F9, Implementation Model#F6/#F7/#F8/#F9 — reads Resolved in the ledger with its verification evidence, and the current open set stands as the line above states. Open Critical: 0 — no Critical-escalation ask is exercised this round.
+**[FINDINGS] read=Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Iteration Assessment, Review Record, Design Model, Test Case, Change Request, User Documentation, Implementation Model; unread=none; open Critical=0, open Major=6 [Design Model#F7 · Reviewer; Use-Case Model#F7 · Reviewer; Software Architecture Document#F7 · Reviewer; Test Case#F3 · Reviewer; Implementation Model#F1 · Reviewer; Implementation Model#F2 · Reviewer], open Minor=4 [Risk List#F5 · Management Reviewer; Iteration Assessment#F7 · Management Reviewer; Test Evaluation Summary#F10 (occurrence 2) · Reviewer; Implementation Model#F10 (occurrence 2) · Code Reviewer], open Info=1 [Implementation Model#F11]**
 
-#### Moderation of this review — round 1 (of at most 3)
-
-Every executed lens's inspection was read against the artifact it names and against the owner artifacts that declare the elements it cites. Verified live this round:
-
-| Verification read | What it settled |
-|---|---|
-| Trace queries (`model_query_traces`, UC-007 and UC-009 downstream) | The six directory-area Realizes edges — ACL-016, INT-009, CLS-026 → UC-007/UC-009 — still stand «SUSPECT → System Analyst» in the trace graph; the trace-gap trio (Design Model#F6, Use-Case Model#F6, Test Case#F2) holds as recorded; every TC row and every other Realizes edge hangs clean |
-| Software Architecture Document, read whole | The Architecture Baseline Gate section records **"Verdict: accepted — architectural conformance on `PR #33`"** (head a67c82ca, CI run 50772864445); the Lifecycle Architecture criteria row reads "the head of `main` carries the store mechanism and the clocking service"; the gate table names PR #16 and PR #33 both accepted — the owner facts the Iteration Assessment's negated cells contradict |
-| Change Request ledger (Decisions and Status, read live) | #26 and #27 closed `cr:complete` 2026-12-21; the closure guard holds #5 and #7 open on their open linked PRs (#13, #12) with the evidence clause satisfied at CI run 50773104620; #6 and #8 open on their verification criteria; #35, #34, #28 approved with executors — all verified row by row |
-| Test Evaluation Summary § Defects and Incidents | The lead states "23 issues returned, 22 open and one closed" and lists #26 and #27 in the open `cr:approved` table — against the ledger's 25-issue live state with #26/#27 closed; TES#F10 holds as recorded |
-| Risk List § Risk Register | The R011 row carries verbatim "the head carries no architectural mechanism, because `PR #33` (`iteration/E3` → `main`) is open and the composition sits on the iteration branch, so the avoid stage has not executed" — contradicted by the SAD's criteria row and its own R008 context (store-case execution on the head at 4734ab45); Risk List#F4 holds |
-| Iteration Plan § Iteration Objectives | The O7 evidence cell names exactly "R014, R011, R001, R006, R008, R010 and R012" — R003 (Significant, 12, the CON-017 closing condition) unnamed in the plan's own risk set; Iteration Plan#F3 holds |
-| Iteration Assessment (E-4 criteria table) | The EC-36 cell claims "no Architecture Baseline Gate verdict ... is stated in a section this assessment read" while the SAD records the accepted verdict on `PR #33` — the superseded negation; Iteration Assessment#F5 holds |
-| Document Control blocks (Vision, Test Case, Use-Case Model, Supplementary Specification, Development Case, Design Model, Iteration Plan) | All current except the Vision's — "Phase: Inception | Status: Draft — Inception iteration 3 | Milestone Target: Lifecycle Objectives (LCO)" — Vision#F2 holds verbatim |
-
-**Verdicts that hold — no concern raised.** The Reviewer's six Fail verdicts hold as recorded: the trace-gap trio (Design Model IARI-TRACE, Use-Case Model IARI-TRACE, Test Case IARI-TRACE), Vision IARI-DOC, and Test Evaluation Summary's IARI-SCM and TES-DEFECTS — each on live reads this round. The Reviewer's 130 Pass verdicts hold for the points whose content this round verified (Development Case, Use-Case Model, Supplementary Specification, Test Case, Change Request, Software Architecture Document, Design Model, Iteration Plan's eleven non-questioned points, Risk List's nine non-questioned points). The Business lens's BR-OK-INACTIVE gate read requires nothing. The Management Reviewer's three Fail verdicts (Risk List IARI-COPY carrying Risk List#F4, Iteration Plan ITP-RISKS carrying Iteration Plan#F3, Iteration Assessment IARI-COPY carrying Iteration Assessment#F5) hold as recorded, and its 26 Pass verdicts hold except the one this round's third concern defeats (Iteration Assessment ITA-CRITERIA).
-
-**Verdicts that do not hold — the three concerns of this round:**
-
-| # | Kind | Lens · artifact · point | The quote the concern rests on | Why it defeats the verdict |
-|---|---|---|---|---|
-| 1 | VerdictsHold | Reviewer · Risk List · IARI-COPY | "the head carries no architectural mechanism, because `PR #33` (`iteration/E3` → `main`) is open and the composition sits on the iteration branch, so the avoid stage has not executed" | A Pass on IARI-COPY coexists with the R011 row stating a fact its sibling owner record (SAD criteria row: "the head of `main` carries the store mechanism and the clocking service"; own R008 context: the store case executed on the head at 4734ab45) contradicts — the exact defect Risk List#F4 records — so one verdict Pass and one Fail on the same text cannot both hold |
-| 2 | VerdictsHold | Reviewer · Iteration Plan · ITP-RISKS | "EC-45: R014, R011, R001, R006, R008, R010 and R012 re-read at their rows" | A Pass on ITP-RISKS (the plan names the risks it confronts, highest magnitudes first) coexists with the plan naming seven risks and never R003 — Significant (12), the one risk whose arrival is the phase's own closing condition per CON-017 — the exact defect Iteration Plan#F3 records |
-| 3 | VerdictsHold | Management Reviewer · Iteration Assessment · ITA-CRITERIA | "Second half not evidenced: no Architecture Baseline Gate verdict on the merged architecture build is stated in a section this assessment read, and no departure change request was raised" | A Pass on ITA-CRITERIA endorses the EC-36 cell's negation that the lens's own finding Iteration Assessment#F5 declares superseded — the SAD records "Verdict: accepted — architectural conformance on `PR #33`" at run 50772864445, which by the E-2 precedent (the gate renders its verdict on the iteration-close vehicle) meets EC-36's second half |
-
-The three concerns go to their lenses; each lens answers at its next invocation, at most twice, and the next moderation round verifies the answers. An inspection that holds gets no concern; a round that raises none — after the answers — leaves the review satisfactory.
-
-#### Findings ledger at moderation round 2 close
-
-**[FINDINGS] read=Development Case, Vision, Use-Case Model, Supplementary Specification, Risk List, Iteration Plan, Software Architecture Document, Test Evaluation Summary, Iteration Assessment, Review Record, Design Model, Test Case, Change Request, Implementation Model; unread=none; open Critical=0, open Major=4 [Review Record#F2 · Management Reviewer; Design Model#F6 · Reviewer; Use-Case Model#F6 · Reviewer; Test Case#F2 · Reviewer], open Minor=7 [Implementation Model#F10 · Code Reviewer; Test Evaluation Summary#F10 · Reviewer; Test Evaluation Summary#F11 · Reviewer; Vision#F2 · Reviewer; Risk List#F4 · Management Reviewer; Risk List#F4 · Reviewer; Iteration Plan#F3 · Management Reviewer; Iteration Plan#F3 · Reviewer; Iteration Assessment#F5 · Management Reviewer]**
-
-The omnibus ledger read at this round carries 13 open records; the two convergent pairs (Risk List#F4, Iteration Plan#F3) stand as one logical defect with two lens records each, as the round-1 answers minted them. Nothing unread; none closed-mislabeled: the E-3 generation (Software Architecture Document#F6, Design Model#F3/#F4/#F5, Test Evaluation Summary#F9, Implementation Model#F6/#F7/#F8/#F9) reads Resolved with verification evidence.
-
-| Finding | Level · criterion | Owner | What closes it |
-|---|---|---|---|
-| Review Record#F2 (occurrence 5) | Major — exit-criterion-unmet (Gate B progression) | Management Reviewer | Only the stakeholder's Gate B grant at the re-ask; re-records on a refusal |
-| Design Model#F6 | Major — trace-gap | System Analyst (trace steward) | The Formal Trace Registration of the six directory-area Realizes edges; the tree re-read carries all six clean |
-| Use-Case Model#F6 | Major — trace-gap | System Analyst | The same one steward act |
-| Test Case#F2 | Major — trace-gap | System Analyst | The same act; the catalog's own Tests rows hang clean |
-| Test Evaluation Summary#F10 | Minor — contained-defect | Test Manager | One fresh tracker read and one upsert of Defects and Incidents |
-| Test Evaluation Summary#F11 (occurrence 2, fresh key) | Minor — contained-defect | Test Manager | Same class, same section, restated live: 25 issues, #26/#27 closed, #34/#35 added |
-| Vision#F2 | Minor — contained-defect | System Analyst | Document Control updated in place; the interface-obligations bullet corrected to the session-claim resolution |
-| Risk List#F4 (two lens records) | Minor — contained-defect | Project Manager | The R011 clause re-scoped to the composed architecture in both tables |
-| Iteration Plan#F3 (two lens records) | Minor — contained-defect | Project Manager | R003 named in O7 and work item 15, in magnitude order, with the CON-017 boundary clause |
-| Iteration Assessment#F5 | Minor — contained-defect | Project Manager | O2/O5/phase-objective restated on the SAD's recorded gate verdict |
-| Iteration Assessment#F6 | Minor — contained-defect | Project Manager | The EC-36 evidence cell cites the SAD verdict; Result set to Met; same act as #F5 — four sites |
-| Implementation Model#F10 | Minor — contained-defect | Implementer | The `UnauthenticatedCallerException` catch in the POST endpoint plus the white-box test |
-
-**Open Critical: 0 — nothing is CONFIRMED for escalation and no ask is put to the stakeholder on a finding.** No finding gates the merge; every open record is its owner's next-turn work.
+The counts are copied from the omnibus findings ledger read this round plus the Implementation Model read by name; no artifact unread. The 15 open records carry no resolution object except where a prior milestone resolved them — the E-3/E-4 resolutions the ledger carries (Design Model#F3..#F5, SAD#F6, Iteration Assessment#F5/#F6, Iteration Plan#F3, Risk List#F4, Vision#F2, Implementation Model#F10 occurrence 1, Review Record#F2 at the E-4 grant) are not restated: this block records only what is open AT THIS MILESTONE.
 
 ```plantuml
 @startuml
-title Findings ledger at the LCA E-4 moderation round 2 close - open records and their closers
+title Portal — IOC milestone review: the 11 open findings of this milestone, each with its closer (0 Critical, 6 Major, 4 Minor, 1 Info)
 
 skinparam classAttributeIconSize 0
 
-package "Majors (4 records, 2 logical)" as MAJ {
-  class "Review Record#F2\nGate B progression" as F2 {
-    closes on : the stakeholder grant at the re-ask
-    re-records : on a refusal
+package "0 Critical — no Critical-escalation ask this round" as ZERO {
+}
+
+package "6 Major records, 5 logical defects" as MAJ {
+  class "Design Model#F7" as FDM {
+    trace-gap — TC-057 to CLS-007
+    closer: Designer - one steward
+    registration act
   }
-  class "the trace-gap trio\nDesign Model#F6 · Use-Case Model#F6\nTest Case#F2" as TRIO {
-    one defect : six SUSPECT edges\nACL-016, INT-009, CLS-026 to UC-007/UC-009
-    closer : System Analyst - one registration act
+  class "Use-Case Model#F7" as FUCM {
+    trace-gap — the five UC ends
+    (SEQ-001, R014x2, TC-057x2)
+    closer: System Analyst
+  }
+  class "Software Architecture Document#F7" as FSAD {
+    trace-gap — R014 to COMP-001
+    closer: Software Architect
+  }
+  class "Test Case#F3" as FTC {
+    trace-gap — the three ends
+    of the restated TC-057
+    closers: System Analyst + Designer
+  }
+  class "Implementation Model#F1+#F2" as FIM {
+    exit-criterion-unmet —
+    the iteration is not delivered:
+    PR 39 open, six stale PRs
+    closers: Implementer + branch owners,
+    behind the iteration-close merge
   }
 }
 
-package "Minors (9 records)" as MIN {
-  class "tracker lag - TES#F10 · TES#F11" as TES
-  class "Project Manager - Risk List#F4 (x2)\nIteration Plan#F3 (x2)\nIteration Assessment#F5 · #F6" as PMSET
-  class "Vision#F2 - System Analyst" as VIS
-  class "Implementation Model#F10 - Implementer" as IMPL
+package "4 Minor records, 2 logical defects" as MIN {
+  class "Risk List#F5" as FRM {
+    contained-defect — the avoided-set
+    and suspect-pair wording (two prose sites)
+    closer: Project Manager
+  }
+  class "Iteration Assessment#F7" as FIA {
+    contained-defect — the exception list
+    and O5 cleanliness claim (three named
+    where seven await the steward)
+    closer: Project Manager
+  }
 }
 
-F2 ..> MAJ
-TRIO ..> MAJ
-note bottom of TRIO
-  Verified live this round: the downstream re-probes of
-  UC-007 and UC-009 still carry all six edges
-  [SUSPECT -> System Analyst] - unremediated, records hold.
+package "1 Info record" as INFO {
+  class "Implementation Model#F11" as FIMI {
+    observation — the internal SS-01
+    mechanism id in employee copy
+    no action required, no gate
+  }
+}
+
+FUCM ..> FSAD : R014's two ends, two stewards
+FTC ..> FDM : TC-057 to CLS-007\none defect, two artifact records
+FTC ..> I6 : TC-057 to UC-009/UC-010
+
+note bottom of MAJ
+  The five trace-gap records are the same
+  steward-act class the E-3/E-4 precedents
+  cleared, one registration per steward.
 end note
-note bottom of PMSET
-  The convergent pairs are one correction act each -
-  two lens records clear together.
+note bottom of MIN
+  Both are the Project Manager's one reading
+  pass: its Risk List and Iteration Assessment
+  restate the awaiting-link set to seven.
 end note
+note bottom of FIMI
+  Optional polish on the PR 36 chain, no rework
+  gate depends on it.
+end note
+
+legend right
+  Open Critical: 0 - the milestone gate is not held
+  by an escalated finding; every open record is its
+  owner's next-turn work of the same phase.
+endlegend
 @enduml
 ```
 
-#### The moderation of this review — round 2, the answers verified
+#### The concern table of this moderation — round 1
 
-The three round-1 concerns were answered, each upheld by its lens with its own key:
+| # | Kind | Lens · artifact · point | The quote the concern rests on | Why the verdict does not hold |
+|---|---|---|---|---|
+| 1 | VerdictsHold | Reviewer · Design Model · IARI-TRACE | "S1 get_trace_chain rootLevel=Business maxNodes=2000 this milestone: no SUSPECT and no NO TRACE marker across the 1094-node tree" — copied from the inspection record (the artifact-side anchor is the artifact's own section map row "Use-Case Realizations \| SEQ-001..SEQ-008 … SEQ-001 resolved over API-001 and the UC-009 month-refusal amendment", read this round) | The same lens's own finding Design Model#F7 stands open on the same trace surface this milestone: the live trace reads return TC-057 → CLS-007 [SUSPECT → Designer], TC-057 → UC-009/UC-010 [SUSPECT → System Analyst], SEQ-001 → UC-001 and R014 → COMP-001/UC-001/UC-007 [SUSPECT] — a SUSPECT marker does exist in this milestone's tree; a verdict Pass on the point cannot coexist with the Fail on the same point the lens's own finding carries |
+| 2 | VerdictsHold | Reviewer · Risk List · IARI-COPY | "R015, R016, R001 and R003 are **avoided by a stage**: R015 and R016 are new or re-scored at this close with their avoid stages named, while R001 and R003's avoid stages are the Test Execution and the stand-in configuration the phase runs" | The point's Pass cannot hold: the two prose sites that sentence and its acceptance remainder carry contradict their own register rows (R001/R003 carry accept — pre-granted in the strategy column), the exact IARI-COPY defect the Management Reviewer lens's Risk List#F5 records against the same artifact; the IARI-COPY point exists to catch this and cannot Pass on it while the finding stands |
 
-| Concern | Lens · artifact · point | The answer, verified this round |
-|---|---|---|
-| 1 of round 1 | Reviewer · Risk List · IARI-COPY | **Upheld** — Risk List#F4 carried on this lens: the R011 clause contradicts the SAD's criteria row ("the head of `main` carries the store mechanism and the clocking service") and the store-case execution at run 50634013952 on the head at 4734ab45; convergent with the Management Reviewer's record of the same defect; the inspection recorded again with the point at Fail |
-| 2 of round 1 | Reviewer · Iteration Plan · ITP-RISKS | **Upheld** — Iteration Plan#F3 carried on this lens: O7 names R014, R011, R001, R006, R008, R010, R012 and never R003 (Significant, 12 — the CON-017 validation that must reach the team before Elaboration closes); work item 15's set is the same seven plus R007; convergent record minted; the inspection recorded again with the point at Fail |
-| 3 of round 1 | Management Reviewer · Iteration Assessment · ITA-CRITERIA | **Upheld** — the lens withdrew its round-1 Pass on the point and recorded Iteration Assessment#F6: the EC-36 evidence cell's negation ("Second half not evidenced: no Architecture Baseline Gate verdict on the merged architecture build is stated in a section this assessment read") is superseded by the SAD's recorded verdict — "Verdict: accepted — architectural conformance on `PR #33`" at CI run 50772864445 — meeting EC-36 by the E-2 precedent; the defect is the restatement, one correction act with #F5 covering four sites |
+Both concerns were raised via `raise_inspection_concern` this round and route to the Reviewer, which answers at its next invocation (at most twice); round 2 of this moderation verifies the answers. The other 13 inspection passes hold — no concern raised on them; the Business lens is INACTIVE and records no inspection this milestone.
 
-0 dismissed, 0 without an answer. Round 2 verified the answers against live reads: the omnibus ledger reads as the table above carries it; the re-recorded inspections carry the Fail on the questioned points only, every other verdict unchanged; the trace re-probes of UC-007 and UC-009 read 28 and 35 links with the six directory-area Realizes edges still marked «SUSPECT → System Analyst» and every TC row and other Realizes edge clean — nothing the answers depend on has moved beneath them, and nothing was remediated under them that would void a finding. **0 new concerns: the review is satisfactory.**
+#### The open findings the ledger carries, each with its closer
+
+| Finding | Level · criterion | Owner | What closes it |
+|---|---|---|---|
+| Design Model#F7 (trace-gap) | Major | Designer | The Formal Trace Registration of its review of the changed CLS-007 against TC-057's restated Tests edge; the S1 tree re-read carries the edge unmarked |
+| Use-Case Model#F7 (trace-gap) | Major | System Analyst | The same steward act over the five changed UC ends (SEQ-001 → UC-001; R014 → UC-001, UC-007; TC-057 → UC-009/UC-010) |
+| Software Architecture Document#F7 (trace-gap) | Major | Software Architect | The Formal Trace Registration of its review of the changed COMP-001 against the R014 edge; the tree re-read carries R014 → COMP-001 clean |
+| Test Case#F3 (trace-gap) | Major | System Analyst + Designer | One registration per steward; no change to the catalog's rows |
+| Implementation Model#F1 (exit-criterion-unmet) | Major | Implementer + Integrator | Delete `github/workflows/ci.yml` and its directory (the one remediation the Iteration Baseline Review named on PR #39), push, re-run the Iteration Baseline Review, merge PR #39, tag the C-1 baseline, run the declared build at the then-head (R015's avoid stage) |
+| Implementation Model#F2 (exit-criterion-unmet) | Major | Branch owners | Close the six stale feature-vehicle PRs (#1, #2, #3, #10, #12, #13) without merging; the open-PR surface then reads as the truth and Issues #5, #6, #7 unblock |
+| Risk List#F5 (contained-defect) | Minor | Project Manager | One register re-read pass restates the Mitigation lead's avoided set (R015 and R016 only) and the trace-graph paragraph to the seven awaiting links (dropping the "pair" wording) |
+| Iteration Assessment#F7 (contained-defect) | Minor | Project Manager | Restate O5's exception list, EC-67's cleanliness claim and the Rework Required paragraph to the seven awaiting links; EC-67 stays Met on its own six-edge test |
+| Test Evaluation Summary#F10 (occurrence 2, contained-defect) | Minor | Test Manager | One fresh tracker read and one upsert of Defects and Incidents: 25 issues, 24 open, 4 closed; Issue #34 moves to the closed table; Issues #40/#41 carry their live cr:approved state, priority and executor |
+| Implementation Model#F10 (occurrence 2, contained-defect) | Minor | Implementer | The 401 translation verified on the integration line at this lens's next reconcile pass, citing the integration line's file state |
+| Implementation Model#F11 (Info, observation) | Info | Implementer | Optional strip of the "SS-01: " prefix from the employee notice; no rework gate depends on it, no gate moved |
+
+#### The findings the ledger carries RESOLVED this milestone (verified, not restated in prose)
+
+The following resolutions were read live this round with their verification evidence, and are closed in the ledger's own records: Design Model#F3/#F4/#F5, Software Architecture Document#F6 (E-3/E-4 generation), Use-Case Model#F6, Design Model#F6, Test Case#F2, Vision#F2, Iteration Plan#F3 (two lens records), Risk List#F4 (two lens records), Iteration Assessment#F5/#F6 (all 2026-12-21), Review Record#F2 (Gate B progression, closed at the E-4 grant), Implementation Model#F10 (occurrence 1, E-4). The current open set above is the full open surface AT THIS MILESTONE — nothing is closed by prose.
 
 ### Code Reviewer lens
 <!-- review: Construction I1 -->
