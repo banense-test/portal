@@ -860,7 +860,3 @@ stop
 
 **What to include in a report.** The screen you were on, the time in Europe/Madrid, exactly what you did, and the message the screen showed. For a clocking problem, include the date and whether the clocking was refused, retried, or reported to HR — the notice tells you which.
 
-### A note for the reviewer of this edition
-
-This edition documents the Construction iteration 1 build — the clocking task with its current-month history, the directory search with the category filter and the HR monthly CSV export (UC-001, UC-007, UC-009). The news screens (UC-002..UC-006) and the HR clocking oversight, correction and category-assignment screens (UC-008, UC-010, UC-011) are documented in the editions that deliver them: the document tracks the iteration release, and an edition never describes behaviour the build does not have.
-
