@@ -1,0 +1,44 @@
+@page
+@model Portal.Web.Pages.HrClocking.ReportModel
+@{
+    ViewData["Title"] = "Clocking report";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Cuba Corp</title>
+</head>
+<body>
+    <main>
+        <h1>Clocking report</h1>
+
+        @if (Model.Refused)
+        {
+            <p role="status">This screen is for the HR Administrator.</p>
+        }
+        else if (Model.MonthRefused)
+        {
+            <p role="status">Choose a calendar month between 1 and 12 and a year between 1 and 9999.</p>
+        }
+        else
+        {
+            <form method="get">
+                <label for="year">Year</label>
+                <input id="year" name="year" value="@Model.Year" />
+                <label for="month">Month</label>
+                <input id="month" name="month" value="@Model.Month" />
+                <button type="submit">Show</button>
+            </form>
+
+            @if (Model.NoConnection)
+            {
+                <p role="status">No connection. Nothing was exported — try again when the network is available.</p>
+            }
+
+            <a asp-page="HrClocking/Report" asp-page-handler="Export" asp-route-year="@Model.Year" asp-route-month="@Model.Month">Export CSV</a>
+        }
+    </main>
+</body>
+</html>
