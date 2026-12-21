@@ -1922,6 +1922,78 @@ endlegend
 
 **What moves a case out of Partial or Blocked.** TC-069 needs a 401 harness scenario (Issue #41) and TC-070 needs the month-boundary assertion (Issue #40). TC-047, TC-067 and TC-068 need the three harness scenarios (Issue #35). TC-006, TC-007, TC-008, TC-034, TC-035, TC-037, TC-040 and TC-058 to TC-065 need the store constraints fired (Issues #17, #19). TC-009, TC-010, TC-026, TC-031, TC-036, TC-038, TC-039, TC-055 and TC-066 need the correction service, the audit writer and the composed HTTP pipeline (Issue #15). TC-011, TC-013, TC-019, TC-041, TC-042, TC-045, TC-046, TC-049, TC-051, TC-052 and TC-053 need the assertions Issue #28 names. TC-028 needs the month read asserted against PostgreSQL 18 (Issue #6). TC-071 to TC-093 land with Construction C-2 and C-3; TC-043, TC-044, TC-054 and TC-094 close in the human round (R010).
 
+### Regression — the prior verdicts re-read at `iteration/C1`
+
+**The regression set.** Every Test Case that carried a verdict at CI run 50773104620 on `iteration/E3` at a67c82ca — the twenty-four Pass, the one Fail, the seventeen Partial, the twenty-three Blocked and the three Not run — was re-read at CI run 50816295162 on `iteration/C1` at e546217c. No verdict is carried forward from the earlier run: each is read from the assertion at the construction ref.
+
+**Verdict — what moved.**
+
+| Prior verdict | Cases | At `iteration/C1` | Observation |
+|---|---|---|---|
+| Pass (24) | TC-001, TC-003, TC-004, TC-005, TC-012, TC-014 to TC-018, TC-020 to TC-025, TC-027, TC-029 to TC-030, TC-032, TC-033, TC-048, TC-050, TC-056 | **24 still Pass** | no regression — every assertion that passed at the Elaboration ref is present and passes at the Construction ref |
+| Fail (1) | TC-057 | **Pass** | the restatement on Issue #34 is satisfied: an absent month is refused inline, no month preselected, zero exporter calls |
+| Partial (17) | TC-002, TC-006, TC-007, TC-008, TC-009, TC-010, TC-013, TC-019, TC-026, TC-028, TC-037, TC-038, TC-046, TC-047, TC-051, TC-052, TC-055 | **17 still Partial** | the same sub-assertion passes and the same remainder is unexercised; the change request behind each is unchanged (Issues #6, #15, #17, #19, #28, #35) |
+| Blocked (23) | TC-011, TC-031, TC-034 to TC-036, TC-039 to TC-042, TC-045, TC-049, TC-053, TC-058 to TC-068 | **23 still Blocked** | the same cause each; no constraint fired and no absent component landed on this ref |
+| Not run (3) | TC-043, TC-044, TC-054 | **3 still Not run** | human measurement on the corporate network (R010); no deployed build exists |
+
+**Newly executed.** TC-069 and TC-070 — designed in Construction iteration 1 and Blocked as Designed in the Elaboration record — are executed here for the first time and reach **Partial**: the mechanism each names is exercised at the ref and the boundary each case's assertion names is not driven. Issue #41 (TC-069) and Issue #40 (TC-070) carry the remainder.
+
+```plantuml
+@startuml
+title Portal — Construction C-1 regression: the Elaboration verdicts re-read at iteration/C1, and what moved
+
+skinparam classAttributeIconSize 0
+
+class "Elaboration E-4 — CI run 50773104620\niteration/E3 at a67c82ca" as E3 {
+  pass : 24
+  fail : 1 — TC-057 (Issue 34)
+  partial : 17
+  blocked : 23
+  not run : 3
+  designed : TC-069..TC-094
+}
+
+class "Construction C-1 — CI run 50816295162\niteration/C1 at e546217c" as C1 {
+  pass : 25
+  fail : 0
+  partial : 19
+  blocked : 23
+  not run : 3
+  designed : 24 — TC-071..TC-094
+}
+
+class "What moved" as MOVED {
+  TC-057 : Fail -> Pass — the restated expectation is produced;
+  an absent month is refused inline and no month is preselected
+  TC-069, TC-070 : Designed -> Partial — the mechanism is
+  exercised; the boundary each case names is not driven
+  the 24 prior Pass cases : re-executed at the new ref — all still Pass
+  the 17 prior Partial cases : unchanged, same change request each
+  the 23 prior Blocked cases : unchanged, same change request each
+  the 3 Not run cases : unchanged — human measurement (R010)
+}
+
+class "Prior PASS — re-executed at iteration/C1" as PRIORPASS {
+  cases : TC-001, TC-003, TC-004, TC-005, TC-012, TC-014, TC-015, TC-016,
+  TC-017, TC-018, TC-020, TC-021, TC-022, TC-023, TC-024, TC-025, TC-027,
+  TC-029, TC-030, TC-032, TC-033, TC-048, TC-050, TC-056
+  verdict : 24 of 24 still Pass — no regression
+}
+
+E3 --> C1 : re-run of the whole C-1 regression set
+E3 --> MOVED
+C1 --> MOVED
+MOVED --> PRIORPASS
+
+note bottom of MOVED
+  Every case that passed at the Elaboration ref passes at the
+  Construction ref: no regression. TC-057's Fail is cleared. Two new
+  defects were raised (Issue 40, Issue 41) on cases that could not
+  reach Pass for want of an assertion, not for want of the mechanism.
+end note
+@enduml
+```
+
 ## Test Data
 **The fixture.** One seed set, reused by TC-004 to TC-011 (UC-001), TC-016 and TC-019 (UC-007) and TC-020 to TC-032 (UC-009), so a case result is comparable across the three use cases. It is seeded into `TBL-001 clocking_record`, `TBL-003 worker_category_link` and the stand-in directory; it holds no employee row anywhere, because no employee table exists (CON-006). The seed stops at F6: **F7 is applied by TC-026's own step**, because TC-024 reads the same day before the correction exists.
 
