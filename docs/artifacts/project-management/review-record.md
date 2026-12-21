@@ -141,65 +141,25 @@ end note
 ```
 
 ### Review Coordinator lens
-<!-- review: Construction I1 -->
+<!-- review: Construction I2 -->
 
-```plantuml
-@startuml
-title Portal — IOC milestone review (Construction iteration 1): the moderation protocol, round 1 of at most 3
+<!-- review: Construction I2 — IOC milestone review, moderation round 1 of at most 3 -->
 
-start
+#### Review Coordinator — Review Scope and Criteria of the IOC milestone review this close
 
-:Round 1 — every executed lens's inspection read
-against its artifact, its checklist points and the live owners;
-note right
-  Reviewer: 12 of 12 artifacts verified.
-  Management Reviewer: 3 of 3 verified.
-  Business Reviewer: INACTIVE - did not evaluate
-  this review (recorded, never a verdict).
-end note
+**Moderation state.** Round 1 of at most 3 is closed and **NOT satisfactory**: 3 verdicts of the Reviewer lens do not hold against the artifacts and the live ledger — one on Risk List·IARI-COPY, one on User Documentation·USD-CURRENT, one on Design Model·IARI-COPY — each routed to the lens that inspected; the Reviewer answers at its next invocation (at not-asked-again until the next round, at most twice). The moderation satisfies the §2.1 rule: an inspection that holds gets no concern; 13 of 16 inspection passes hold with none raised. **The Business Reviewer lens DID NOT EXECUTE this review** — recorded `INACTIVE — did not evaluate this review`, never a verdict; it carries no inspection of this milestone.
 
-if (does every verdict hold against the artifact,
-the checklist and the findings ledger?) then (no - 2 do not)
-  :Concern raised, quote copied character for character:
-  Reviewer - Design Model · IARI-TRACE;
-  :Concern raised: Reviewer · Risk List · IARI-COPY;
-  note right
-    Each concern goes to the lens that inspected;
-    the lens answers every concern at its next
-    invocation, at most twice.
-  end note
-else (a round that raises none)
-  :the review is satisfactory;
-endif
+**Round protocol.** Round 2 verifies the Reviewer's answers against the live reads (the registry's artifact set, the ledger, and the three artifacts I read whole this round — Risk List, Design Model, User Documentation). A round that raises none leaves the review satisfactory, and the milestone goes on to its sanction; a concern still without an answer after the second call leaves the review unsatisfactory and the phase iterates without asking the stakeholder.
 
-:Round 2 — every answer verified against the live read
-and the artifact the concern quotes;
+**What the round verified against.** The task states lens participation and inspection coverage, and I recorded both as stated: Reviewer EXECUTED 12/12; Business Reviewer DID NOT EXECUTE; Management Reviewer EXECUTED 3/3. `read_artifact_inspections` returned 16 inspection records (Reviewer 12, MR 3; no record of the inactive lens); the omnibus findings ledger + the Implementation Model by name gave the numbers of the [FINDINGS] line, copied not estimated: **open Critical 0 · open Major 4 records over 4 keys (Implementation Model#F1 occ 2, #F2 occ  Findings, #F3, #F4) · open Minor 3 (Design Model#F8, Risk List#Majors#F6, Iteration Assessment#F8)**.
 
-if (every concern answered and no new verdict defeated?) then (yes)
-  :the review is satisfactory — the moderation is done,
-  record_milestone_auto_iterate recorded;
-else (no)
-  :Round 3 — the second call;
-  if (every concern answered?) then (yes)
-    :the review is satisfactory;
-  else (no)
-    :the review stays unsatisfactory —
-    the phase iterates without asking the stakeholder;
-    stop;
-  endif;
-endif;
+**Criteria applied this round (§2.1).**
+- **VerdictsHold** — every Pass/NotApplicable answered by every executed lens was read against the artifact's own text: the Risk List read whole, the Design Model read whole, the User Documentation read whole. Where the artifact's own text defeats a Pass, the concern is raised with the quote copied character for character.
+- **AgreesWithItsSources / CopiesMatchTheirOwner** — the cited owner surfaces and their owner-surfaces citation form was checked live (Risk List's ledger-summary paragraph, the User Documentation's edition claim, the Design Model's duplicate API-001 rendering against the Interface Contracts section) — one defeat found per site, each raised as its VerdictsHold above.
+- **FindingHolds** — I raised no FindingHolds this round: the ledger's open records (Implementation Model#F1–#F4, Design Model#F8, Risk List#F6, Iteration Assessment#F7/#F8) each name a defect the artifact text I read this round still shows.
+- The Management Reviewer lens's 3 inspections (Iteration Plan 12/12 Pass, Iteration Assessment 7/7 with #F8 recorded, Risk List 9/10 with #F6 recorded — no open Critical or Major of that lens stands) and the Reviewer lens's other 11 artifact passes hold; nothing overreaches the authority of its records.
 
-:Gate C — asked once, by the Management Reviewer:
-confirmation of what the milestone reviews and the sanction
-to advance, each as its own answer of the stakeholder;
-note right
-  Open Critical of this milestone: 0.
-  Nothing here sanctions the phase in the Coordinator's name.
-end note
-
-stop
-@enduml
-```
+**Recorded, never sanctioned.** I record no finding, no inspection, and ask the stakeholder nothing: the Management Reviewer asks for the sanction at Gate C **once, after a satisfactory moderation** — the phase-iteration verdict is recorded via `record_milestone_auto_iterate` only after a satisfactory moderation, and the stakeholder sanctions or refuses advancing past the IOC milestone once the moderation is satisfactory.
 
 ### Code Reviewer lens
 <!-- review: Construction I1 -->
