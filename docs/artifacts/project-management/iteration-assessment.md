@@ -2078,6 +2078,75 @@ The executed evidence state and the per-case verdicts are the **Test Evaluation 
 
 **Bound to later iterations, not verified here.** AC-001, AC-002 and AC-003 stay bound to Construction C-1 and C-2 and verified in Transition T-1; AC-004 to Transition T-1; AC-005's mechanism is composed over one composition root and its client half executes on the iteration branch — it carries into the next Elaboration iteration with EC-31's wording intact.
 
+### Construction iteration 1 — test results
+
+The executed evidence state and the per-case verdicts are the **Test Evaluation Summary's Test Summary section's** and the **Test Case artifact's** record; this block cites them and restates no count, no pass and no fail of its own. What this block states is what that evidence means for the iteration.
+
+| Signal | Observation | What it says about the iteration |
+|---|---|---|
+| The C-1 test execution | Read at CI run 50816295162 on `iteration/C1` at e546217c, success — the per-case verdicts are the Test Case artifact's record, its Test Execution Findings — Construction iteration 1; the mission verdict is the Test Evaluation Summary's — **MISSION NOT YET MET** | The execution ran and produced verdicts **at the iteration ref**. A verdict read at an iteration ref is not a verdict on the head of `main`, and EC-65 names the head |
+| The three named paths | The AC-005 retry and duplicate-rejection path, the empty AD attribute over the wire and the CSV export contract each carry executed verdicts at that ref — with the AC-005 client boundaries Issue #35 names, the 401 scenario Issue #41 names and the Madrid month boundary Issue #40 names undriven | The three paths are executed; each has a named, recorded remainder rather than a blanket Blocked |
+| The store constraints | The unique index on the idempotency key and the root index fired on the ephemeral PostgreSQL 18 — the Test Evaluation Summary's Test Summary section records it. `trg_clocking_record_guard` has never fired (Issue #19); `ck_audit_subject` and the featured trigger have never fired (Issue #17); the suite returns silently when the test store is absent (Issue #18) | R008 lost the idempotency half of its cause to a test result and keeps the day-rule half; the residual is R016 |
+| The regression set | Re-read at the iteration ref with no case that had passed at the Elaboration execution having regressed — the Test Case artifact's record | Nothing the architecture baseline carried was broken by the increment |
+| Build of `.github/workflows/ci.yml` at the head of `main` | Run 50782130326 at 9dd742cb, success — a run that describes the head, read from the Risk List's R011 row, the observation's owner, not restated | A green run that carries the E-4 composition is not a result for any C-1 Test Case. The head does not carry `ClockingModule.cs`'s 401 translation or the script harness's newer scenarios |
+| `iteration/C1` | Run 50816295162 at e546217c, success | The ref the verdicts were read at is green |
+| Iteration-close pull request | `PR #39` (`iteration/C1` → `main`) is open at e546217c; its gate verdict is changes requested on build structure | The increment has not reached the head, so no executed result exists there |
+| SCM issue tracker, all states | 28 issues — 25 open, 3 closed — the registry the Change Request artifact publishes; #40 and #41 raised by this execution, #34 closed | Priority is the Change Control Manager's; the live state machine is the tracker |
+| Test Evaluation Summary | 94 designed cases TC-001..TC-094; the C-1 execution recorded in the Test Case artifact; the mission verdict MISSION NOT YET MET | The cases exist for the three use cases and the mechanism set; the artifact owns each verdict |
+
+**What the iteration established about testability.** Nothing new — the Testability basis stands. What it established is that the increment's own behaviour can be executed end to end against the CON-017 stand-ins on the hosted CI: the script harness drives the page script, the gateway binds to the stand-in directory over TCP, the migration applies to the ephemeral PostgreSQL 18 and its two unique indexes fire, and the export contract executes. What it did not establish is a result on the head of `main`, because the iteration-close pull request is open on one build-structure remediation.
+
+**The residual risk the open defects carry, and the risk it raised.** Three defect classes carry it and none is visible on a screen: the store constraints that have never fired (Issues #17, #19), the suite that returns silently when the store is absent (Issue #18), and the designed boundaries with no assertion (Issue #28, #35, #40, #41). Against these stands the narrower exposure on the AC-005 client boundaries (Issue #35). R016 is raised on that evidence at this close — P3 × I4 = 12, Significant, avoid, its stage the Tester's Test Execution and the Test Designer's Test Cases. The residual-risk statement is the Test Evaluation Summary's Conclusions; this block cites it and does not restate it.
+
+**Bound to later iterations, not verified here.** AC-001, AC-002 and AC-003 stay bound to the human round and to Transition T-1; AC-004 to Transition T-1; AC-005's mechanism carries executed verdicts at the iteration ref and its 5-minute boundary on the corporate network stays bound to Transition T-1 (R010). AC-002's use cases are Construction C-2's. No acceptance criterion was re-bound and none was waived.
+
+```plantuml
+@startuml
+title Portal — Construction C-1 evidence state: the two refs, what each carries and where the verdicts were read
+
+skinparam classAttributeIconSize 0
+
+package "iteration/C1 — the iteration ref" as BR {
+  class "CI run 50816295162 · e546217c · success" as RUN {
+    carries : the C-1 slice — the clocking page with current-month history
+    and the page-level script, the clocking POST answering 400, 401, 409 and 200,
+    the directory page and the gateway binding over TCP, the HR monthly export
+    and its month guard; the Node 22 script harness
+    verdicts read here : the Test Case artifact — Test Execution Findings
+  }
+}
+
+package "main — the head of main" as MAIN {
+  class "CI run 50782130326 · 9dd742cb · success" as HEAD {
+    carries : the E-4 composition — four modules over one composition root
+    read live : ClockingModule.cs carries the 409 catch only and no 401
+    translation; the script harness carries six scenarios
+    therefore : the C-1 increment is not on this ref
+  }
+}
+
+class "EC-65 — executed results on the head" as EC65 {
+  condition : a verdict read at a ref that is not the then-head of main
+  does not close the criterion
+  verdict : PARTLY MET at this close
+}
+
+class "The gate verdict on PR 39" as GATE {
+  verdict : changes requested on build structure
+  one remediation : delete github/workflows/ci.yml and its directory
+}
+
+RUN --> EC65 : verdicts read here
+HEAD --> EC65 : no verdict read here
+GATE --> RUN : holds the merge to main
+
+note bottom of EC65
+  R016 is raised on this evidence state: a designed boundary with no
+  assertion cannot fail, so a defect on any of them ships green.
+end note
+@enduml
+```
+
 ## External Changes
 **No change request was raised this iteration.** No Change Request artifact exists in the project; the Change Control Manager's work item records its absence rather than an omission. Every open change request is therefore zero, and there is no N+1 adjustment to schedule from one.
 
