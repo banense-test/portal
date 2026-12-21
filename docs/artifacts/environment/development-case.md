@@ -12,9 +12,11 @@ Portal is an internal web portal for Cuba Corp: clocking (FR-001, FR-010, FR-011
 - **A finding is closed before the next gate is asked, not answered in prose.** The refusal ordered the correction iteration, and the correction iteration's exit criteria were written from the finding ledger — that is what the Iteration Plan's evaluation criteria carry in Elaboration too.
 - **One fact, one place is a review criterion here.** Two of the Inception findings were the same defect class: an artifact restating a build observation its owner in the Risk List had superseded. No artifact of this project restates another artifact's observed state; it cites the owner.
 
-**What Elaboration showed, and what it moved in this process.** Elaboration ran two iterations and its milestone is not passed. The architecture baseline is designed and refined; its proof by execution is not on the head of `main`: three approved mechanism branches rewrote one composition root and the SCM refused all three (Issue #15, R014), a run without the store reported green while asserting nothing (Issue #18), and three store invariants were asserted as SQL text (Issues #17, #19). One iteration recorded 56,800,968 tokens over a live surface of 1,073,258 characters and closed one of its six objectives. Four rules came out of it, each a departure this document declares and each in § Guidelines and Procedures — Process findings of Elaboration E-2: one component registers itself through one module file; an assertion whose precondition is absent fails or is reported skipped; a reviewer disposes every pull request it reads in the turn its diff is read; a branch name is measured against the published patterns before the handoff. The remedy for the unmet exit criteria is another iteration of the phase — never a scope cut (CON-016), never a new role.
+**What Elaboration showed, and what it moved in this process.** Elaboration ran three iterations and its milestone is not passed. The architecture baseline is designed and refined; its proof by execution is not on the head of `main`: three approved mechanism branches rewrote one composition root and the SCM refused all three (Issue #15, R014); a run without the store reported green while asserting nothing (Issue #18); three store invariants were asserted as SQL text (Issues #17, #19). Elaboration E-2 recorded 56,800,968 tokens over a live surface of 1,073,258 characters and closed one of its six objectives. Elaboration E-3 composed the three mechanisms over one composition root on a candidate ref whose CI run was green, and the merge was refused on one Major finding — the clocking POST mapped inline in `Program.cs`, the shared-file rewrite the composition-root rule forbids (Implementation Model#F7, Issue #26). `iteration/E3` therefore carries no commit, the head of `main` carries no architectural mechanism, and EC-30, EC-41 and EC-42 stand unmet with EC-31 and EC-40 partly met. That iteration recorded 47,039,754 tokens over a live surface of 1,116,417 characters, and twelve designed boundaries carried no executed assertion at the composed candidate ref (Issue #28) while the Test Summary restated counts its owner had superseded.
 
-**What this project changes.** Three thin plug-ins, one structural classification, four E-2 process rules, and project references. No structural plug-in alters the process shape beyond the classification recorded in § Disciplines and Intensity.
+Rules came out of those two iterations, each a departure this document declares in § Guidelines and Procedures — Process findings of Elaboration E-2 and Process findings of Elaboration E-3: a component registers itself and maps its own routes through one module file; an assertion whose precondition is absent fails or is reported skipped; a case counts as designed only when the assertion that decides its verdict exists; a reviewer disposes every pull request it reads in the turn its diff is read; a branch name is measured against the published patterns before the handoff; a summary cites its owner rather than restating counts; and where one blocker holds a milestone, its correction is the next iteration's first work item. The remedy for the unmet exit criteria is another iteration of the phase — never a scope cut (CON-016), never a new role.
+
+**What this project changes.** Three thin plug-ins, one structural classification, the process rules recorded in § Guidelines and Procedures (Process findings of Elaboration E-1, E-2 and E-3), and project references. No structural plug-in alters the process shape beyond the classification recorded in § Disciplines and Intensity.
 
 ```plantuml
 @startuml
@@ -68,7 +70,7 @@ note right
   Architecture Document and the Design Model now fix:
   Implementation View layout, the composition root, dependency
   rules, design guidelines, pinned libraries, physical schema naming,
-  and the evidence and review rules set from the E-2 findings
+  and the evidence and review rules set from the E-2 and E-3 findings
 end note
 
 :Requirements — High
@@ -95,7 +97,8 @@ note right
 end note
 
 :Implementation — Medium
-Implementer — Executable Architecture, one component per module file
+Implementer — Executable Architecture, one component per module file,
+its module owning the component's registrations and its routes
 Code Reviewer — code review, a terminal decision per pull request read
 Integrator — Architecture Build (R011 avoid stage first);
 
@@ -112,6 +115,8 @@ note right
   contractual test reporting
   An assertion whose precondition is absent fails or is reported
   skipped — never a silent return
+  A case counts as designed only with the assertion
+  that decides its verdict
 end note
 
 :Deployment — Low
