@@ -27,11 +27,11 @@
 ### Code Reviewer lens
 <!-- review: Construction I2 -->
 
-<!-- review: Construction I2 -->
+<!-- review: Construction I2 (pass 2) -->
 
 Phase: Construction — iteration 2, cycle 1 (Code Review, the iteration-PR approval loop)
-Status: Draft — PR #39 reviewed module by module and dispositioned; both prior records of this lens resolved in the ledger
-Milestone Target: Initial Operational Capability (IOC) — not achieved by this pass; the iteration remains open behind the PR #39 remediation
+Status: Draft — PR #39 re-read this pass (the Implementer's remediation half-executed: the dead-path file emptied, not deleted); the verdict re-emitted REQUEST CHANGES; the two prior records of this lens resolved with fresh evidence
+Milestone Target: Initial Operational Capability (IOC) — not achieved by this pass; the iteration remains open behind PR #39's deletion
 
 ## Review Scope and Criteria
 ### Reviewer lens
