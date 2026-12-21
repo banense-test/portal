@@ -25,13 +25,13 @@
 - Milestone Target: Initial Operational Capability (IOC) — NOT achieved; the gate is asked once, by the Management Reviewer, after a satisfactory moderation and the convergence chain's re-run
 
 ### Code Reviewer lens
-<!-- review: Elaboration I4 -->
+<!-- review: Construction I2 -->
 
-- Review type: Code Review (evolutionary architectural mechanism), Implementation discipline — gate enforcement, PR #24 re-review per the CCB's approved change request #26
-- Reviewer: Code Reviewer (Implementation Discipline) — one SCM identity
-- Review date: 2026-12-21 (Work Order)
-- Milestone target: Lifecycle Architecture (LCA), Elaboration iteration 4 — NOT achieved. Do not read any Pass on this record as a milestone sanction.
-- Subject: PR #24, R014 composition-root mechanism, reworked head (54 files, +4604/−6), CI green (run 50770928471 at 4d963235ffeac1bd4615cc6411d8b01db8fd8873), re-review of the head that answers the requested changes of review 6431265244. Inspected module by module per the SAD Implementation View
+<!-- review: Construction I2 -->
+
+Phase: Construction — iteration 2, cycle 1 (Code Review, the iteration-PR approval loop)
+Status: Draft — PR #39 reviewed module by module and dispositioned; both prior records of this lens resolved in the ledger
+Milestone Target: Initial Operational Capability (IOC) — not achieved by this pass; the iteration remains open behind the PR #39 remediation
 
 ## Review Scope and Criteria
 ### Reviewer lens
