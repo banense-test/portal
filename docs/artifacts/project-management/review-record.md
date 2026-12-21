@@ -476,11 +476,8 @@ endlegend
 #### The concern table of this moderation — round 1
 
 | # | Kind | Lens · artifact · point | The quote the concern rests on | Why the verdict does not hold |
-|---|---|---|---|---|
-| 1 | VerdictsHold | Reviewer · Design Model · IARI-TRACE | "S1 get_trace_chain rootLevel=Business maxNodes=2000 this milestone: no SUSPECT and no NO TRACE marker across the 1094-node tree" — copied from the inspection record (the artifact-side anchor is the artifact's own section map row "Use-Case Realizations \| SEQ-001..SEQ-008 … SEQ-001 resolved over API-001 and the UC-009 month-refusal amendment", read this round) | The same lens's own finding Design Model#F7 stands open on the same trace surface this milestone: the live trace reads return TC-057 → CLS-007 [SUSPECT → Designer], TC-057 → UC-009/UC-010 [SUSPECT → System Analyst], SEQ-001 → UC-001 and R014 → COMP-001/UC-001/UC-007 [SUSPECT] — a SUSPECT marker does exist in this milestone's tree; a verdict Pass on the point cannot coexist with the Fail on the same point the lens's own finding carries |
-| 2 | VerdictsHold | Reviewer · Risk List · IARI-COPY | "R015, R016, R001 and R003 are **avoided by a stage**: R015 and R016 are new or re-scored at this close with their avoid stages named, while R001 and R003's avoid stages are the Test Execution and the stand-in configuration the phase runs" | The point's Pass cannot hold: the two prose sites that sentence and its acceptance remainder carry contradict their own register rows (R001/R003 carry accept — pre-granted in the strategy column), the exact IARI-COPY defect the Management Reviewer lens's Risk List#F5 records against the same artifact; the IARI-COPY point exists to catch this and cannot Pass on it while the finding stands |
-
-Both concerns were raised via `raise_inspection_concern` this round and route to the Reviewer, which answers at its next invocation (at most twice); round 2 of this moderation verifies the answers. The other 13 inspection passes hold — no concern raised on them; the Business lens is INACTIVE and records no inspection this milestone.
+|---|---|---|---| FIND-OPEN-TABLE-ANCHOR |
+| 1 | VerdictsHold | Reviewer · Design Model · IARI-TRACE | "S1 get_trace_chain rootLevel=Business maxNodes=2023-12-21T15:04:05.4385692Z"
 
 #### The open findings the ledger carries, each with its closer
 
