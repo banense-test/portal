@@ -1415,11 +1415,11 @@ end note
 
 ### Verdicts — the catalog distribution
 
-**The distribution at Construction iteration 1 test execution.** Read at CI run 50816295162 on `iteration/C1` at e546217c: twenty-five Pass, none Fail, nineteen Partial, twenty-three Blocked, three Not run, and twenty-four designed for the use cases Construction C-2 and C-3 build. The per-case verdict, the assertion that decides it, the ref it was read at and the change request behind every Partial and Blocked case stand in **Test Execution Findings — Construction iteration 1** above.
+**The distribution of record at Construction iteration 1 test execution.** Read at CI run 50816295162 on `iteration/C1` at e546217c: twenty-five Pass, none Fail, nineteen Partial, twenty-three Blocked, three Not run, and twenty-four Designed and not executed. TC-095..TC-103 are Designed and not executed — the screen of each lands with Construction C-2. The per-case verdict, the assertion that decides it, the ref it was read at and the change request behind every Partial and Blocked case stand in **Test Execution Findings — Construction iteration 1** above.
 
 ```plantuml
 @startuml
-title Portal — verdict distribution over the catalog at Construction iteration 1 test execution: 94 cases at run 50816295162
+title Portal — verdict distribution over the catalog: 103 cases, verdicts read at CI run 50816295162 and the designed remainder
 
 skinparam classAttributeIconSize 0
 
@@ -1458,10 +1458,9 @@ class "Not run — 3" as NRUN {
   source : human measurement on the corporate network — Risk List R010
 }
 
-class "Designed, not executed — 24" as DESIGNED {
-  cases : TC-071 to TC-081, TC-082 to TC-093, TC-094
-  lands : the eight use cases Construction C-2 and C-3 build;
-  TC-094 in the human round
+class "Designed, not executed — 33" as DESIGNED {
+  cases : TC-071 to TC-081, TC-082 to TC-093, TC-094 (C-2 and C-3);
+  TC-095 to TC-103 (Construction iteration 2 — the news family, C-2)
   owner : Tester — executes in the iteration that lands the screen
 }
 
@@ -1476,7 +1475,8 @@ note bottom of PART
   Issue 41, the 401 answer has no script-harness scenario.
 end note
 note bottom of DESIGNED
-  25 + 0 + 19 + 23 + 3 + 24 = 94 of the 94 registered cases.
+  25 + 0 + 19 + 23 + 3 + 33 = 103 of the 103 registered cases.
+  TC-095 to TC-103 land with Construction C-2; none is a verdict of C-1.
 end note
 @enduml
 ```
@@ -1675,9 +1675,7 @@ endlegend
 
 ### Test procedures and suite membership
 
-**The procedure every case below follows.** Each case is written as Arrange-Act-Assert against the interface point it names: arrange the fixture the case states and the stand-in bindings (an ephemeral PostgreSQL 18 with `deploy/sql/0001_baseline.sql` applied, the stand-in directory the gateway binds to over TCP, the stand-in OIDC issuer with the two claim sets, the Node 22 page-script harness); act through the named interface operation, endpoint or injected clock; assert the expected outcome at the named interface point, and assert that a refused path wrote nothing. A refusal branch asserts the store is unchanged as well as the answer. **A case whose precondition is absent fails the run or is reported skipped — never a silent return** (Development Case, Issue #18). Where the case is human-measured (TC-043, TC-044, TC-054, TC-094) the procedure is the human round on the corporate network and no CI suite claims it.
-
-**Suite membership of every case.** A suite is a grouping the Tester materializes under `tests/`; the diagram is the contract for what belongs in which suite and which stand-in it binds. Every CI suite is a regression suite: it re-runs on every iteration build and reports a verdict per case.
+**The procedure every case above follows.** Each case is written Arrange-Act-Assert against the interface point it names: arrange the fixture the case states and the stand-in bindings (an ephemeral PostgreSQL 18 with `deploy/sql/0001_baseline.sql` applied, the stand-in directory the gateway binds to over TCP, the stand-in OIDC issuer with the two claim sets and the short-expiry session, the Node 22 page-script harness); act through the named interface operation, endpoint or injected clock; assert the expected outcome at the named interface point, and assert that a refused path wrote nothing. **A refusal branch asserts the store is unchanged as well as the answer** — TC-095, TC-097, TC-098, TC-099 and TC-101 exist for exactly that. A case whose precondition is absent fails the run or is reported skipped — never a silent return (Development Case, Issue #18). Where the case is human-measured (TC-043, TC-044, TC-054, TC-094) the procedure is the human round on the corporate network and no CI suite claims it.
 
 ```plantuml
 @startuml
@@ -1693,7 +1691,7 @@ package "System — the composed host over an ephemeral PostgreSQL 18 and the st
   component "Suite CLOCK-SYS — System — COMP-002, CLS-002, CLS-011\nTC-001 to TC-005, TC-009, TC-047 to TC-050, TC-067 to TC-070" as S_CLK
   component "Suite DIR-SYS — System — COMP-006, CLS-004\nTC-012, TC-013, TC-016 to TC-019" as S_DIR
   component "Suite EXPORT-SYS — System — COMP-004, CLS-007, CLS-016\nTC-020 to TC-032, TC-056, TC-057" as S_EXP
-  component "Suite NEWS-SYS — System — COMP-005, CLS-003, CLS-005, CLS-006\nTC-071, TC-077, TC-078, TC-079, TC-082 to TC-089" as S_NEWS
+  component "Suite NEWS-SYS — System — COMP-005, CLS-003, CLS-005, CLS-006\nTC-071, TC-077, TC-078, TC-079, TC-082 to TC-089,\nTC-095 to TC-103" as S_NEWS
   component "Suite CAT-SYS — System — COMP-007, CLS-004\nTC-074, TC-080, TC-090" as S_CAT
   component "Suite HR-SYS — System — COMP-003, CLS-007\nTC-075, TC-076, TC-091 to TC-093" as S_HR
   component "Suite NAV-SYS — System — the navigation map\nTC-045" as S_NAV
@@ -1746,7 +1744,7 @@ note bottom of ACC
   Acceptance evidence is a human round on the corporate network (R010) —
   no CI suite claims it.
 end note
-note right of S_STORE
+note right of S_NEWS
   Every CI suite is a regression suite: it re-runs on every iteration build
   and reports a verdict per case. TC-043, TC-044, TC-054 and TC-094 are
   re-measured per release.
@@ -1758,69 +1756,35 @@ end note
 @enduml
 ```
 
-**Suite and level of each new case.** Regression is mandatory for every case from its creation: each is tagged with the suite it belongs to, its level, and the component under test.
+**Suite and level of each case designed in Construction iteration 2.** Regression is mandatory for every case from its creation: each is tagged with the suite it belongs to, its level, and the component under test.
 
 | TC | Suite | Level | Component under test | Regression |
 |---|---|---|---|---|
-| TC-069 | CLOCK-SYS | System | COMP-002, CLS-011, COMP-008 | yes — re-runs every iteration build |
-| TC-070 | CLOCK-SYS | System | CLS-002, COMP-002 | yes |
-| TC-071 | NEWS-SYS | System | COMP-005, CLS-003 | yes — lands with C-2 |
-| TC-072 | NEWS-STORE | Integration | COMP-005, TBL-002 | yes — lands with C-2 |
-| TC-073 | NEWS-SYS | System | COMP-005, TBL-002 | yes — lands with C-2 |
-| TC-074 | CAT-SYS | System | COMP-007, COMP-009 | yes — lands with C-3 |
-| TC-075 | HR-SYS | System | COMP-003 | yes — lands with C-3 |
-| TC-076 | HR-SYS | System | COMP-003, CLS-007 | yes — lands with C-3 |
-| TC-077 | NEWS-SYS | System | COMP-005, COMP-009 | yes — lands with C-2 |
-| TC-078 | NEWS-SYS | System | COMP-005 | yes — lands with C-2 |
-| TC-079 | NEWS-SYS | System | CLS-003 | yes — lands with C-2 |
-| TC-080 | CAT-SYS | System | COMP-007, COMP-010 | yes — lands with C-3 |
-| TC-081 | UI-UNIT | Unit | CLS-002..CLS-008 | yes |
-| TC-082 | NEWS-SYS | System | COMP-005, CLS-003 | yes — lands with C-2 |
-| TC-083 | NEWS-SYS | System | COMP-005, CLS-003 | yes — lands with C-2 |
-| TC-084 | NEWS-SYS | System | COMP-005, COMP-009 | yes — lands with C-2 |
-| TC-085 | NEWS-SYS | System | COMP-005, TBL-002 | yes — lands with C-2 |
-| TC-086 | NEWS-SYS | System | COMP-005, COMP-009 | yes — lands with C-2 |
-| TC-087 | NEWS-SYS | System | COMP-005 | yes — lands with C-2 |
-| TC-088 | NEWS-SYS | System | COMP-005, COMP-009 | yes — lands with C-2 |
-| TC-089 | NEWS-SYS | System | COMP-005, TBL-002 | yes — lands with C-2 |
-| TC-090 | CAT-SYS | System | COMP-007, COMP-004 | yes — lands with C-3 |
-| TC-091 | HR-SYS | System | COMP-003, CLS-007 | yes — lands with C-3 |
-| TC-092 | HR-SYS | System | COMP-003, COMP-009, COMP-004 | yes — lands with C-3 |
-| TC-093 | HR-SYS | System | COMP-003, TBL-001 | yes — lands with C-3 |
-| TC-094 | ACC-HUMAN | Acceptance | CLS-003 | re-measured per release |
+| TC-095 | NEWS-SYS | System | COMP-005, COMP-009 | yes — lands with C-2 |
+| TC-096 | NEWS-SYS | System | COMP-005, COMP-009, COMP-008 | yes — lands with C-2 |
+| TC-097 | NEWS-SYS | System | COMP-005, TBL-002 | yes — lands with C-2 |
+| TC-098 | NEWS-SYS | System | COMP-005 | yes — lands with C-2 |
+| TC-099 | NEWS-SYS | System | COMP-005, TBL-002 | yes — lands with C-2 |
+| TC-100 | NEWS-SYS | System | COMP-005, CLS-003 | yes — lands with C-2 |
+| TC-101 | NEWS-SYS | System | COMP-005, COMP-009 | yes — lands with C-2 |
+| TC-102 | NEWS-SYS | System | COMP-005, COMP-008 | yes — lands with C-2 |
+| TC-103 | NEWS-SYS | System | COMP-005, COMP-009 | yes — lands with C-2 |
 
-**The assertions the Tester writes for the new cases.** Each case names the assertion that decides its verdict; this is the list the Tester materializes under `tests/`, one assertion per case, and no coverage claim counts a case whose assertion does not exist.
+**The assertions the Tester writes for these nine cases.**
 
 | TC | The assertion to write |
 |---|---|
-| TC-069 | `POST /api/clocking/press` under an authenticated principal with no sAMAccountName claim answers 401 with the session-ended message and writes no row; the page-script harness answers the 401 with a cleared pending press, zero timers and no report-to-HR notice |
-| TC-070 | `ClockingModel.LoadAsync` at an injected clock of 2026-06-30 22:30:00Z calls `CurrentMonthHistoryAsync('a.gomez', 2026, 7)` — the Europe/Madrid month — and renders the 1 July clocking |
-| TC-071 | `ListPublishedAsync` never returns the unpublished item; a direct read by its identifier returns nothing or refuses |
-| TC-072 | Two concurrent `SetFeaturedAsync` on the ephemeral PostgreSQL 18 leave `count(is_featured) = 1` |
-| TC-073 | `UnpublishAsync` on the featured item leaves zero featured rows, promotes nothing, and keeps the row and its audit rows |
-| TC-074 | `ClearAsync` removes the link row, keeps the directory entry and the export row with a blank category, and appends one `CategoryChanged` row naming the worker |
-| TC-075 | Three `MonthOverviewAsync` reads leave TBL-001 and TBL-004 row counts unchanged |
-| TC-076 | `MonthOverviewAsync(2026, 6)` lists 2026-06-23 as incomplete for its own date |
-| TC-077 | `EditAsync` on a published item appends one `NewsEdited` row naming it; `EditAsync` on an unpublished item is refused with zero rows |
-| TC-078 | At an injected clock past every item's date, `ListPublishedAsync` returns `Featured = null` with no HR flag set |
-| TC-079 | With the portal unreachable the news view renders the no-connection state, shows zero items and writes nothing local |
-| TC-080 | After `AssignAsync` and `ClearAsync`, the stand-in directory's write counter is 0 |
-| TC-081 | Every rendered screen's tokens, layout and 40px control geometry equal the declaration in `docs/inputs/employee-portal-design.html` |
-| TC-082 | `ListPublishedAsync(null)` returns the published items newest first with the featured one as the banner and the unpublished one absent, and no write control renders |
-| TC-083 | A category filter matching nothing returns the empty list over exactly the four declared values; a fifth value is refused as a filter |
-| TC-084 | `PublishAsync` stores the item and appends one `NewsPublished` row carrying the actor, the timestamp and `subject_news_item_id`; a fifth category is refused with no row and no audit row |
-| TC-085 | A featured `PublishAsync` leaves `count(is_featured) = 1` with the new item featured |
-| TC-086 | `EditAsync` keeps the item identity, appends one `NewsEdited` row, and refuses an unpublished item |
-| TC-087 | `EditAsync` with a fifth category or an empty title is refused, leaves the content unchanged and appends no audit row |
-| TC-088 | `UnpublishAsync` hides the item, keeps its row and its `NewsPublished` row, appends one `NewsUnpublished` row; a repeat writes none |
-| TC-089 | `SetFeaturedAsync` clears the previous item in the same action; clearing the flag leaves zero featured and no banner |
-| TC-090 | `AssignAsync` writes the link, the directory filter and the export cell, appends one `CategoryChanged` row, and issues zero directory writes |
-| TC-091 | `MonthOverviewAsync` returns one row per employee-day, lists the incomplete day, shows `Corrected = Y` for the corrected day, and writes nothing |
-| TC-092 | `InsertAsync` appends a correction row, leaves the original byte-identical, appends one `ClockingCorrected` row with value and reason, and the export reads `Corrected = Y` |
-| TC-093 | A second pair, a pair across midnight and a correction with no original are each refused with `Succeeded = false`, zero clocking rows and zero audit rows |
-| TC-094 | Human round: the news view loads in under 3 s including the rendered list and the banner, in current Chrome and Edge, across the three offices |
+| TC-095 | With the audit insert made to fail inside the transaction, `PublishAsync`, `EditAsync` and `UnpublishAsync` each leave the item row unchanged and zero audit rows; with the hook disarmed each commits exactly one audit row |
+| TC-096 | Every audit row of a publish, an edit and an unpublish carries `actor_account` equal to the session account, and no value supplied by the request appears in any audit column |
+| TC-097 | A featured publish carrying a fifth category is refused, leaves the previously featured item featured, and appends no audit row |
+| TC-098 | `UnpublishAsync` on an identifier naming no row, and on an already-unpublished item, is refused with the TBL-002 and TBL-004 counts unchanged |
+| TC-099 | A featured edit carrying a fifth category is refused; neither item's flag changes and no audit row is appended |
+| TC-100 | The featured banner renders exactly once and keeps showing the flagged item under a category filter whose list excludes it |
+| TC-101 | The audit row for a repeat unpublish, an empty-title edit and a fifth-category edit does not exist; exactly one `NewsUnpublished` row exists for the one change that occurred |
+| TC-102 | All four news writes are refused for an employee session and the unpublish is refused for an ended session, with the store byte-identical afterwards |
+| TC-103 | Filtering TBL-004 by `subject_news_item_id` for one item returns three rows — `NewsPublished` by `l.gomez`, `NewsEdited` by `c.mendez`, `NewsUnpublished` by `l.gomez` — each with its own timestamp and subject |
 
-**Suite membership of the earlier cases** — carried unchanged from the Elaboration design, restated here so the Tester has one place to read it: CLOCK-SYS holds TC-001..TC-005, TC-009, TC-047..TC-050, TC-067, TC-068; DIR-SYS holds TC-012, TC-013, TC-016..TC-019; EXPORT-SYS holds TC-020..TC-032, TC-056, TC-057; CLOCK-STORE holds TC-006..TC-008, TC-033, TC-034, TC-036, TC-037, TC-060..TC-066; DIR-WIRE holds TC-014, TC-015, TC-051; NEWS-STORE holds TC-035, TC-040, TC-058; CLOCK-UNIT holds TC-010, TC-011; EXPORT-UNIT holds TC-021, TC-022, TC-052, TC-053; AUTH-UNIT holds TC-038, TC-039, TC-055; UI-UNIT holds TC-041, TC-042, TC-046; NAV-SYS holds TC-045; ACC-HUMAN holds TC-043, TC-044, TC-054; CAT-STORE holds TC-059.
+**Suite membership of the earlier cases** — carried unchanged, restated here so the Tester has one place to read it: CLOCK-SYS holds TC-001..TC-005, TC-009, TC-047..TC-050, TC-067..TC-070; DIR-SYS holds TC-012, TC-013, TC-016..TC-019; EXPORT-SYS holds TC-020..TC-032, TC-056, TC-057; NEWS-SYS holds TC-071, TC-077, TC-078, TC-079, TC-082..TC-089; CAT-SYS holds TC-074, TC-080, TC-090; HR-SYS holds TC-075, TC-076, TC-091..TC-093; CLOCK-STORE holds TC-006..TC-008, TC-033, TC-034, TC-036, TC-037, TC-060..TC-066; DIR-WIRE holds TC-014, TC-015, TC-051; NEWS-STORE holds TC-035, TC-040, TC-058, TC-072, TC-073; CLOCK-UNIT holds TC-010, TC-011; EXPORT-UNIT holds TC-021, TC-022, TC-052, TC-053; AUTH-UNIT holds TC-038, TC-039, TC-055; UI-UNIT holds TC-041, TC-042, TC-046, TC-081; NAV-SYS holds TC-045; ACC-HUMAN holds TC-043, TC-044, TC-054, TC-094; CAT-STORE holds TC-059.
 
 ### Test Execution Findings — Construction iteration 1
 
@@ -2178,6 +2142,315 @@ end note
 **A trace marker this catalog's own restatement raised.** TC-057 was restated to the declared UC-009 A8 refusal. Its five upstream edges now read: `TC-057 → UC-009`, `TC-057 → UC-010` and `TC-057 → CLS-007` stand SUSPECT, and `TC-057 → FR-009` and `TC-057 → CON-008` stand clean. The three suspect edges are the ends whose coverage the restatement changed, and the review of that change belongs to the System Analyst as trace steward. The six directory-area edges that earlier stood suspect — ACL-016, CLS-026 and INT-009 to UC-007 and UC-009 — read clean at both use-case ends.
 
 **Regression risk for the next cycle.** The 24 cases that passed at the Elaboration ref were re-executed at this ref and all still pass; TC-057 moved from Fail to Pass on its restatement. What is at risk next is not what passed but the two changes coming: the Issue #18 remediation turns a silent return into a failure, so the store suite's five assertions become the only thing between a green run and a reported-skipped one the moment the store variable is absent; and the Issue #15 merge puts four modules over one composition root, which touches every case that reads an endpoint rather than a component. The C-1 execution set — TC-001..TC-040, TC-047..TC-057, TC-069 and TC-070 — re-runs in full on every iteration build, and the 24 designed cases enter it as the screens they name land.
+
+### TC-095 to TC-103 — the nine news-family Coverage Gaps rows converted into Test Cases
+
+Construction C-2 delivers the news family — UC-002..UC-006. Each case below converts one numbered row of the Coverage Gaps ledger and keeps its number; row 22 to row 30 were exposed by the Construction C-1 test execution. Each hunts a failure no registered case hunts: the one-transaction rule that binds a news change to its audit row and the actor that row must name, the featured invariant on the refusal paths of CON-003, the banner under an active filter, the second and the unknown-item unpublish, the audit row a refusal must not write, the employee session and the ended session on a news write, and the trail of one item across two HR authors. None reads the base seed: each arranges its own datum.
+
+Every case is **Designed, not executed** — it lands with Construction C-2. The assertion each case names is the Tester's to write in the iteration that lands the screen.
+
+| TC | The failure it targets | Precondition | Input data | Expected outcome | Pass/fail criterion | Interface point | Automation / evidence |
+|---|---|---|---|---|---|---|---|
+| TC-095 | **Gap row 22 — the one-transaction rule.** A news change commits while its audit row does not, so the item is published and the trail misses it; or an audit row attests a change that rolled back | `0001_baseline` applied; the ephemeral PostgreSQL 18; HR session on the stand-in OIDC issuer; a published item P; the news driver's audit-insert fault hook armed; TBL-002 and TBL-004 row counts read | (a) `PublishAsync` a new item with the audit insert made to fail inside the transaction; (b) `EditAsync(P, corrected title)` with the same fault; (c) `UnpublishAsync(P)` with the same fault | (a), (b) and (c) each fail as a whole: no `news_item` row is created or changed, no `audit_record` row exists for the attempt, and P is byte-identical afterwards; with the hook disarmed the same three calls each commit both the change and its one audit row | Pass: after each faulted call the item row is unchanged and zero audit rows exist for that event; the disarmed re-run commits exactly one. Fail: an edited item with no `NewsEdited` row, a published item with no `NewsPublished` row, or an audit row whose change rolled back | INT-004 `PublishAsync` / `EditAsync` / `UnpublishAsync`; INT-008 `AppendAsync`; TBL-002, TBL-004 | CI — Suite NEWS-SYS; `a news change whose audit insert fails rolls back as a whole and leaves no orphan audit row` |
+| TC-096 | **Gap row 23 — the actor the audit row names.** The audit row's actor is taken from a value the request carries instead of the authenticated session, so HR attributes a change to another employee | `0001_baseline` applied; `l.gomez` holding an HR session; `m.torres` a directory entry but no HR claim; one published item P | `PublishAsync` and `EditAsync(P)` and `UnpublishAsync(P)` under the `l.gomez` session, each request body carrying `actorAccount = m.torres` and a header `X-Actor: m.torres`; then read TBL-004 directly | All three audit rows carry `actor_account = l.gomez`, the account of the session that performed the call; no value supplied by the request appears in any audit column | Pass: every `actor_account` equals the session account on all three rows. Fail: any row naming `m.torres`, or carrying a value the request supplied | INT-004; INT-008 `AppendAsync`; INT-007 `ResolveCallerAsync`; TBL-004 | CI — Suite NEWS-SYS; `the audit actor is the session account and never a value the request carries` |
+| TC-097 | **Gap row24 — a refusal that moves the banner.** A featured publish is refused by validation and the previously featured item is left un-featured, so a refused action changes what employees see | `0001_baseline` applied; item A published and featured; HR session; TBL-002 and TBL-004 state read | `PublishAsync({ title: 'New summer schedule', body: '…', date: 2026-06-20, category: 'Finance', feature: true })` — a fifth category, refused under CON-021 | The call is refused; no item is stored; no audit row is appended; A is still `IsFeatured = true` and `count(is_featured) = 1`; employees still see A as the banner | Pass: A still featured, zero new rows in either table, and the banner unchanged. Fail: A un-featured, or a featured row left by the refused publish | INT-004 `PublishAsync`; TBL-002 `ck_news_item_category`, `ux_news_item_featured`; CLS-003 News view | CI — Suite NEWS-SYS; `a refused featured publish leaves the previously featured item featured` |
+| TC-098 | **Gap row 25 — an unpublish of an item that does not exist.** The call writes the store or appends a second audit row for an unknown item | `0001_baseline` applied; one published item A; HR session; the row counts of TBL-002 and TBL-004 read | `UnpublishAsync(999999)` on an identifier naming no `news_item` row; and a second call on an item already unpublished | Both calls are refused as an unknown or already-unpublished item; the row counts of TBL-002 and TBL-004 are unchanged; no row is created, updated or deleted | Pass: both refused and the counts unchanged. Fail: an `UPDATE` affecting zero rows reported as success with an audit row, or any row written | INT-004 `UnpublishAsync`; TBL-002, TBL-004 | CI — Suite NEWS-SYS; `unpublishing an unknown or already unpublished item writes nothing and audits nothing` |
+| TC-099 | **Gap row 26 — a featured flag on a refused edit.** A featured flag set on an edit that fails the category validation leaves the flag set, or un-features the previously featured item | `0001_baseline` applied; item A published and featured; item B published and not featured; HR session; the TBL-002 and TBL-004 state read | `EditAsync(B, category: 'Finance', feature: true)` — a fifth category with the featured flag newly set on the same call | The edit is refused; B keeps its previous content and `IsFeatured = false`; A is still `IsFeatured = true`; no audit row is appended; `count(is_featured) = 1` | Pass: both items unchanged, A still the one banner, zero new audit rows. Fail: B featured, A un-featured, or an audit row for the refused edit | INT-004 `EditAsync`; TBL-002 `ck_news_item_category`, `ux_news_item_featured`, `trg_news_item_featured_clear` | CI — Suite NEWS-SYS; `a featured edit that fails the category validation changes no flag and audits nothing` |
+| TC-100 | **Gap row 27 — the banner on the news view.** The featured item renders twice — once as the banner and once in the list — or a category filter hides the banner, or the banner shows an item the active filter excludes | `0001_baseline` applied; three published items dated 2026-06-15, 06-18, 06-20 of categories General, Events and HR; the 06-20 HR item featured; employee session | (a) `ListPublishedAsync(null)`; (b) `ListPublishedAsync('Events')` | (a) the featured item appears once as the banner and is not duplicated as a list row beyond the declared rendering, with three items total and nothing missing; (b) the banner still shows the featured item when one is flagged (FR-002), the list holds only the Events item, and the banner never shows an item the active filter's list excludes | Pass: the banner renders exactly once and shows the flagged item on both (a) and (b); (b)'s list is the Events set only. Fail: the banner duplicated in the list, no banner under a filter, or a banner naming an item the filter excluded | INT-004 `ListPublishedAsync`; CLS-003 News view | CI — Suite NEWS-SYS; `the featured banner renders once and survives a category filter` |
+| TC-101 | **Gap row 28 — the audit row a refusal must not write.** An unpublish of an already-unpublished item, or a refused edit, leaves an audit row of its own, so the trail counts changes nobody made | `0001_baseline` applied; item A published with its `NewsPublished` row; HR session; the `audit_record` count and its `event` histogram read | (a) `UnpublishAsync(A)`; then `UnpublishAsync(A)` again; (b) `EditAsync(A, title: '')`; (c) `EditAsync(A, category: 'Finance')` | One `NewsUnpublished` row for (a); the second `UnpublishAsync` appends none; (b) and (c) each append none; the histogram of `audit_record.event` shows exactly one row per event that actually changed the record | Pass: exactly one `NewsUnpublished` row and zero rows for the repeat, the empty title and the fifth category. Fail: any audit row appended for a call that changed nothing | INT-004; INT-008; TBL-004 | CI — Suite NEWS-SYS, audit reader; `no audit row is written for an unpublish that changed nothing or an edit that was refused` |
+| TC-102 | **Gap row 29 — a news write from the wrong or the ended session.** A publish, edit, unpublish or feature is reachable from an employee session; or an unpublish whose session ended mid-flight completes | `0001_baseline` applied; a published item A; an employee session without the HR group claim; a short-expiry HR session; the state of TBL-002 and TBL-004 read | (a) as the employee session: `PublishAsync`, `EditAsync(A)`, `UnpublishAsync(A)`, `SetFeaturedAsync(A, true)`; (b) as the HR session whose expiry elapses between the page load and the unpublish submit | (a) every call is refused server-side with the HR-only refusal; A is unchanged and no audit row is appended; (b) the unpublish is refused with the session-ended answer, A stays published, and no audit row is appended | Pass: every call refused with the store byte-identical afterwards. Fail: any write, or an audit row for a call with no session | INT-004; INT-007 `RequireHrAsync` / `ResolveCallerAsync`; TBL-002, TBL-004; the stand-in OIDC issuer | CI — Suite NEWS-SYS; `a news write is refused for an employee session and for an ended session, with nothing written` |
+| TC-103 | **Gap row 30 — the trail of one item across two authors.** A publish, an edit and an unpublish of one item by different HR users do not each carry their own author, timestamp and subject, so the compliance record cannot answer who did what to that item | `0001_baseline` applied; `l.gomez` and a second HR user `c.mendez` each holding an HR session on the stand-in OIDC issuer; the audit count read | `l.gomez` publishes item P; `c.mendez` edits P's title; `l.gomez` unpublishes P; then read TBL-004 filtered by `subject_news_item_id = P` | Three rows exist for P — one `NewsPublished`, one `NewsEdited`, one `NewsUnpublished` — each with its own `actor_account` (`l.gomez`, `c.mendez`, `l.gomez` in that order), its own `occurred_at_utc` and `subject_news_item_id = P`; the rows are ordered and complete after P is hidden | Pass: three rows, each with the right author, a non-null timestamp and the item as subject. Fail: a missing row, a shared actor, a null subject, or rows lost when the item was unpublished | INT-004; INT-008 `AppendAsync`; TBL-004 `ck_audit_subject`, `fk_audit_news_item` | CI — Suite NEWS-SYS, audit reader; `one item published, edited and unpublished by two HR users carries three audit rows, each with its own author` |
+
+#### TC-095 and TC-096 — the one-transaction rule and the actor of the audit row
+
+```plantuml
+@startuml
+title TC-095 and TC-096 — one transaction for the news change and its audit row, and the actor the session names
+
+participant "Driver — news driver\nHR session on the stand-in OIDC issuer" as DRV
+participant "INT-004 NewsService\nCOMP-005" as NEWS
+database "TBL-002 news_item" as DB
+participant "INT-008 AuditTrail\nCOMP-009" as AUD
+database "TBL-004 audit_record" as AUDB
+participant "CLS-023 PortalAuthorizer\nINT-007 ResolveCallerAsync" as AUTH
+
+== TC-096 — the actor is the session account, never a value the request carries ==
+DRV -> NEWS : PublishAsync(body carrying actorAccount = m.torres,\nheader X-Actor = m.torres) under the l.gomez session
+NEWS -> AUTH : ResolveCallerAsync(principal)
+AUTH --> NEWS : l.gomez — the HR AD group claim
+NEWS -> DB : insert the item — one transaction opens
+NEWS -> AUD : AppendAsync(NewsPublished, actor = l.gomez, occurred_at)
+AUD -> AUDB : one row — actor_account = l.gomez
+
+== TC-095 — the audit insert is refused inside the transaction ==
+DRV -> NEWS : EditAsync(P, corrected title)
+NEWS -> DB : update the item row
+NEWS -> AUD : AppendAsync(NewsEdited, ...)
+AUD -> AUDB : the audit insert fails — privilege or constraint
+AUDB --> AUD : error
+AUD --> NEWS : exception
+NEWS -> DB : ROLLBACK — the item row is as it was before the call
+NEWS --> DRV : the call fails; no partial state
+
+note over DB
+  Pass: the item row is unchanged and no audit row exists for the attempt.
+  Fail: an edited item with no NewsEdited row — the trail misses a change
+  employees will read — or an audit row attesting a change that rolled back.
+end note
+note over AUDB
+  Pass: every audit row of the three events names the session account.
+  Fail: a row naming m.torres, the account the request supplied.
+end note
+@enduml
+```
+
+#### TC-098, TC-099 and TC-101 — the refusals that must write nothing
+
+```plantuml
+@startuml
+title Portal — TC-098, TC-099 and TC-101: the refusal paths of the news family where nothing may be written
+
+start
+
+partition "TC-098 — an unpublish of an unknown or already-unpublished item" {
+  :UnpublishAsync(999999) and a repeat UnpublishAsync on a hidden item;
+  if (does either call write a row or append an audit row?) then (yes)
+    :FAIL — a row created, updated or deleted, or a NewsUnpublished row
+    for a change nobody made;
+  else (no)
+    :PASS — both refused, TBL-002 and TBL-004 counts unchanged;
+  endif
+}
+
+partition "TC-099 — a featured flag on a refused edit" {
+  :EditAsync(B, category = Finance, feature = true)
+  while item A is the featured one;
+  if (is B featured, or A left un-featured, or an audit row appended?) then (yes)
+    :FAIL — a refused edit moved the banner (CON-003);
+  else (no)
+    :PASS — both items unchanged, A still the one banner, zero audit rows;
+  endif
+}
+
+partition "TC-101 — the audit row a refusal must not write" {
+  :the audit_record event histogram read before and after;
+  :UnpublishAsync twice, EditAsync with an empty title, EditAsync with a fifth category;
+  if (does any call append an audit row?) then (yes)
+    :FAIL — the trail counts changes nobody made (NFR-003);
+  else (no)
+    :PASS — exactly one NewsUnpublished row for the one change that occurred;
+  endif
+}
+
+stop
+
+legend right
+  CON-004: unpublishing hides, never deletes — no call here may delete the row.
+  CON-003: at most one item featured at any moment, wherever the change comes from —
+  a refused action is one of the "wherever" cases.
+  NFR-003: the audit row attests a change that happened; a row for a refusal
+  is a false attestation.
+endlegend
+@enduml
+```
+
+#### TC-097, TC-100, TC-102 and TC-103 — the banner, the session and the trail
+
+```plantuml
+@startuml
+title Portal — TC-097, TC-100, TC-102 and TC-103: the banner's state under refusal and filter, the session that may write, and the trail of one item
+
+rectangle "TC-097 — a refused featured publish leaves the banner where it was" as T97 {
+  rectangle "seed: item A published and featured" as S97
+  rectangle "PublishAsync(category = Finance, feature = true) — refused (CON-021)" as A97
+  rectangle "pass: A still featured, count(is_featured) = 1, zero new audit rows" as P97
+  rectangle "fail: A un-featured — a refused action moved the banner" as F97
+}
+
+rectangle "TC-100 — the banner and the list under a category filter" as T100 {
+  rectangle "seed: three published items of General, Events, HR;\nthe HR one featured" as S100
+  rectangle "ListPublishedAsync(null), then ListPublishedAsync(Events)" as A100
+  rectangle "pass: the banner renders once on both reads; the filtered list is\nthe Events set only; no banner names an item the filter excluded" as P100
+  rectangle "fail: the featured item rendered twice, no banner under a filter,\nor a banner for an excluded item" as F100
+}
+
+rectangle "TC-102 — the wrong session and the ended session" as T102 {
+  rectangle "precondition: a published item A; an employee session;\na short-expiry HR session" as S102
+  rectangle "(a) publish, edit, unpublish, feature as the employee session;\n(b) unpublish as the HR session that expired mid-flight" as A102
+  rectangle "pass: every call refused server-side — HR-only refusal,\nand the session-ended answer; A byte-identical; zero audit rows" as P102
+  rectangle "fail: any write, or an audit row for a call with no session" as F102
+}
+
+rectangle "TC-103 — the trail of one item across two authors" as T103 {
+  rectangle "precondition: l.gomez and c.mendez both holding HR sessions" as S103
+  rectangle "l.gomez publishes P; c.mendez edits P; l.gomez unpublishes P;\nthen TBL-004 read filtered by subject_news_item_id = P" as A103
+  rectangle "pass: three rows — NewsPublished l.gomez, NewsEdited c.mendez,\nNewsUnpublished l.gomez — each with its own occurred_at_utc and subject" as P103
+  rectangle "fail: a row missing, a shared actor, a null subject,\nor rows lost when the item was hidden (CON-004)" as F103
+}
+
+S97 --> A97
+A97 --> P97
+A97 --> F97
+S100 --> A100
+A100 --> P100
+A100 --> F100
+S102 --> A102
+A102 --> P102
+A102 --> F102
+S103 --> A103
+A103 --> P103
+A103 --> F103
+
+note bottom of T103
+  NFR-003: who published, edited and unpublished each news item, with the item
+  as the subject. A trail that cannot separate two authors of one item cannot
+  answer which of them made the change a reader sees.
+end note
+@enduml
+```
+
+#### The news item as a test model
+
+```plantuml
+@startuml
+title Portal — the news item as a test model: every declared state, the transition that reaches it and the Test Case that covers it (CON-003, CON-004, CON-021)
+
+state "Draft — not reachable: HR publishes in one action (FR-003)" as Draft
+state "Published, not featured" as Pub
+state "Published, featured — the one banner" as Feat
+state "Unpublished — hidden, row retained" as Unpub
+
+[*] --> Pub : TC-084 publish with no feature flag — one NewsPublished audit row
+[*] --> Feat : TC-084 publish with the feature flag — the previous featured item cleared in the same action
+
+Pub --> Pub : TC-086 edit a typo — same identity, one NewsEdited row
+Pub --> Feat : TC-089 set the flag — the previous featured item cleared in the same action
+Feat --> Feat : TC-086 edit the featured item — the flag rides the edit's audit row
+Feat --> Pub : TC-089 clear the flag — nothing promoted, no banner rendered
+Pub --> Unpub : TC-088 unpublish — hidden, row kept, one NewsUnpublished row
+Feat --> Unpub : TC-073 unpublish the featured item — flag cleared, nothing promoted
+Unpub --> Unpub : TC-088 a second unpublish — no change, no second audit row
+Unpub --> Unpub : TC-086 an edit of an unpublished item — refused, no audit row
+Pub --> Pub : TC-087 an edit carrying a fifth category or an empty title — refused, content kept
+Feat --> Feat : TC-096 a publish whose body supplies another actor — the audit row names the session account
+
+note right of Feat
+  CON-003: at most one item featured at any moment, wherever the
+  change comes from — TC-072 asserts it in the store after two
+  concurrent featuring actions; TC-035 asserts it after a direct
+  insert and a direct update; TC-078 asserts no item is featured
+  by a rule of the portal's own; TC-097 and TC-099 assert that a
+  refused action does not move the banner.
+end note
+note bottom of Unpub
+  CON-004: the record is never deleted — no transition leaves this
+  state and no row leaves the table. There is no archive screen
+  and no delete screen (TC-045). An unpublished item is unreachable
+  by identifier as well as by list (TC-071).
+end note
+note bottom of Draft
+  No draft state exists in the declared model: HR publishes in one
+  action and an unpublished item is hidden, never a draft.
+  A screen offering drafts would be a screen the declared scope
+  excludes (TC-045).
+end note
+@enduml
+```
+
+### Test ideas — the news family (UC-002..UC-006)
+
+Ranked by probability of failure times impact. Each idea names the TC-NNN that hunts it; an idea no TC-NNN hunts is a gap row under Coverage Gaps. The nine rows converted in this iteration now stand here with their cases.
+
+| Rank | The idea — the failure it hunts | Boundary value | Expected result | Where it lands |
+|---|---|---|---|---|
+| 1 | A news change commits while its audit row does not | the audit insert made to fail inside the transaction, for a publish, an edit and an unpublish | the item row unchanged and zero audit rows for the attempt | TC-095 |
+| 1 | Two items featured at once — the invariant held only in the form HR happens to use | two concurrent `SetFeaturedAsync`; a direct insert and a direct update setting the flag | `count(is_featured) = 1` after the write | TC-072, TC-035 |
+| 1 | An item featured by a rule of the portal's own | an injected clock past every item's date, 40 published items | no item featured with HR having set no flag | TC-078 |
+| 1 | The audit actor taken from the request instead of the session | a body and a header naming `m.torres` under the `l.gomez` session | every audit row names the session account | TC-096 |
+| 1 | Unpublishing the featured item leaves the flag on, or promotes another item | the featured item unpublished | zero featured rows, nothing promoted, the row retained | TC-073 |
+| 1 | An unpublished item reachable by its identifier or a direct URL | the unpublished item's id, on every news route | absent from every list and every direct read | TC-071 |
+| 1 | The archive screen or the delete screen exists | every route, both sessions | neither exists, none reachable by URL | TC-045 |
+| 1 | An audit row for a refusal — the trail counting changes nobody made | a repeat unpublish, an empty-title edit, a fifth-category edit | zero audit rows for the three | TC-101 |
+| 1 | A news write reachable from an employee session, or from an ended session | the employee claim set; an HR session expiring mid-flight | every call refused, the store unchanged | TC-102 |
+| 1 | The trail of one item cannot be separated by author | publish, edit, unpublish by two HR users | three rows, each with its own author, timestamp and subject | TC-103 |
+| 1 | A published item carrying a category outside the four is stored | `news_category = 'Finance'` and `''` | the store CHECK refuses the insert | TC-058 |
+| 2 | A refused featured publish un-features the previous item — a refusal moves the banner | a fifth-category publish with the feature flag set, while A is featured | A still featured, zero new rows | TC-097 |
+| 2 | A featured flag on an edit that fails validation leaves the flag set | a fifth-category edit with the feature flag newly set | both items' flags unchanged, zero audit rows | TC-099 |
+| 2 | A featured publish leaves two items featured | a featured publish while A is featured | `count(is_featured) = 1`, the new item featured | TC-085 |
+| 2 | An edit creates a new item, or an unpublished item is edited back into view | an edit of a published item; an edit of an unpublished item | same identity, one audit row; the unpublished edit refused | TC-086, TC-077 |
+| 2 | An edit carrying a fifth category is stored | `category = 'Finance'`; an empty title | refused, content kept, no audit row | TC-087 |
+| 2 | An unpublish deletes the row, or a repeat unpublish audits again | two unpublishes of one item | row retained, exactly one audit row | TC-088, TC-098 |
+| 2 | Setting the flag clears the previous one, clearing leaves none | set, set again on another, clear | one featured, then none, no banner on clear | TC-089 |
+| 2 | The banner renders twice, or a filter hides it, or it names an excluded item | the featured item under a filter that excludes it | the banner renders once and survives the filter | TC-100 |
+| 2 | The news list sorts oldest first, omits a published item or shows an unpublished one | three items of three categories, one unpublished | newest first, published only, the featured one as banner | TC-082 |
+| 2 | A filter matching nothing errors or retains the previous list; a fifth filter value accepted | a filter with no match; `Finance` as a filter | empty list; a fifth value refused | TC-083 |
+| 2 | A publish is not audited, or a fifth category is stored | a valid publish; a publish with `Finance` | one `NewsPublished` row with subject; fifth category refused | TC-084 |
+| 2 | The news view serves a cached list while the network is down | the portal unreachable on a second read | the no-connection state, zero items, nothing stored locally | TC-079 |
+| 2 | The news view load exceeds 3 s as the employee experiences it | browser request → page usable, 40 items | under 3 s | TC-094 |
+| 3 | `Corrected`-style over-flagging: `IsFeatured` set on every item | a publish with no feature flag | `IsFeatured = false` | TC-084 |
+| 3 | An edit of the featured item clears the flag as a side effect | an edit of the featured item's body | the flag survives the edit | TC-086 |
+| 3 | An unpublished item rendered in the HR list as if published | the HR list over one published and one unpublished item | the unpublished row marked hidden to employees | TC-088 |
+
+**Boundary values this group owns.** The featured count: zero, one, and the attempt to reach two — by a concurrent pair (TC-072), by a direct insert and a direct update (TC-035), by a featured publish (TC-085), by a featured edit (TC-089), and by a **refused** featured publish or edit (TC-097, TC-099). The category: the four declared values, a fifth (`Finance`), an empty string — on a publish (TC-084, TC-058), on an edit (TC-087) and on a refused featured edit (TC-099); as a filter value (TC-083). The unpublish cardinality: zero prior unpublishes, one, two (TC-088, TC-098, TC-101); an identifier that names no row (TC-098). The audit row count per event: exactly one for a change that occurred, zero for a refusal (TC-084, TC-086, TC-088, TC-101). The actor: the session account against a value supplied by the request (TC-096); two distinct authors on one item (TC-103). The transaction: the audit insert succeeding against failing (TC-095). The list size for the response-time measure: 40 items in one category (TC-094).
+
+```plantuml
+@startuml
+title Portal — the news family's test ideas: the invariant each case holds and the boundary it drives
+
+skinparam classAttributeIconSize 0
+
+package "The invariant — CON-003 at most one featured, wherever the change comes from" as INV {
+  class "count(is_featured) = 1 after every write" as ONE {
+    by concurrency : TC-072
+    by direct SQL : TC-035
+    by featured publish : TC-085
+    by featured edit : TC-089
+    by refused publish : TC-097
+    by refused edit : TC-099
+  }
+  class "count(is_featured) = 0 when HR leaves none" as ZERO {
+    by clearing the flag : TC-089
+    by unpublishing the featured item : TC-073
+    by no HR flag at all : TC-078
+    the banner does not render
+  }
+}
+
+package "The audit trail — NFR-003, one row per change that occurred" as AUD {
+  class "one row per event, zero for a refusal" as ROWS {
+    publish : TC-084
+    edit : TC-086, TC-077
+    unpublish : TC-088
+    refused or no-op : TC-098, TC-101
+    the actor is the session account : TC-096
+    one item across two authors : TC-103
+    change and row share one transaction : TC-095
+  }
+}
+
+package "The visibility contract — CON-004, hide never delete" as VIS {
+  class "an unpublished item is unreachable" as HIDE {
+    by list : TC-082
+    by identifier : TC-071
+    by an edit : TC-086
+    no archive, no delete screen : TC-045
+    the row is retained : TC-088
+  }
+}
+
+note bottom of ONE
+  CON-003 is a system invariant, not a form rule. Every path that can set the
+  flag is a boundary: HR's publish, HR's edit, a direct write, two concurrent
+  writes, and — the path a form-level rule misses — a write that is refused.
+end note
+note bottom of ROWS
+  A row for a refusal is as much a defect as a missing row: it attests a change
+  that did not happen. TC-095 is the only case that makes the audit insert fail
+  inside the transaction, which is the only way SS-03's one-transaction rule is
+  proven.
+end note
+@enduml
+```
 
 ## Test Data
 **The fixture.** One seed set, reused by TC-004 to TC-011 (UC-001), TC-016 and TC-019 (UC-007) and TC-020 to TC-032 (UC-009), so a case result is comparable across the three use cases. It is seeded into `TBL-001 clocking_record`, `TBL-003 worker_category_link` and the stand-in directory; it holds no employee row anywhere, because no employee table exists (CON-006). The seed stops at F6: **F7 is applied by TC-026's own step**, because TC-024 reads the same day before the correction exists.
