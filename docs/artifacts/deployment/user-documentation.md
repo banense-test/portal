@@ -891,10 +891,10 @@ skinparam componentStyle rectangle
 
 database "PostgreSQL 18 — the portal database (CON-013)\ninstance backed up by Infrastructure's existing practice (CON-020)" as DB {
 
-  component "TBL-001 clocking_record\nclockings: the employee account, the Madrid\ncalendar date, the UTC press time, the key\nGRANT: SELECT, INSERT only — no UPDATE, no DELETE" as T1
-  component "TBL-002 news_item\nnews items: title, body, category, published_at,\nis_published, is_featured\nGRANT: SELECT, INSERT, UPDATE — no DELETE" as T2
-  component "TBL-003 worker_category_link\nAD user id -> one of the four categories\nGRANT: SELECT, INSERT, UPDATE, DELETE\n(a clear removes the link)" as T3
-  component "TBL-004 audit_record\nthe append-only compliance record\nGRANT: SELECT, INSERT only — read it here" as T4
+  component "clocking_record\nclockings: the employee account, the Madrid\ncalendar date, the UTC press time, the key\nGRANT: SELECT, INSERT only — no UPDATE, no DELETE" as T1
+  component "news_item\nnews items: title, body, category, published_at,\nis_published, is_featured\nGRANT: SELECT, INSERT, UPDATE — no DELETE" as T2
+  component "worker_category_link\nAD user id -> one of the four categories\nGRANT: SELECT, INSERT, UPDATE, DELETE\n(a clear removes the link)" as T3
+  component "audit_record\nthe append-only compliance record\nGRANT: SELECT, INSERT only — read it here" as T4
   component "schema_migration\napplied schema versions — one row per\napplied file in deploy/sql/" as TM
 }
 
