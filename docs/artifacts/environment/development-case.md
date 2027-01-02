@@ -202,27 +202,20 @@ end note
 ```
 
 ## Artifacts and Templates
+All 16 CORE artifacts are produced per the IARI baseline with their fixed primary owners and canonical templates; none is omitted, merged or reassigned. Only the CORE artifacts below carry a project-specific content delta (thin plug-in on the canonical template); every other CORE artifact follows the baseline unchanged.
 
-All 16 CORE artifacts are produced per the IARI baseline with their fixed primary owners and canonical templates. No CORE artifact is omitted, merged or reassigned. Project-specific content rules below are thin plug-ins on top of the canonical templates:
-
-| CORE Artifact | Project-specific content rule (thin plug-in) | Source |
+| CORE Artifact | Project-specific content delta (thin plug-in) | Source |
 |---|---|---|
-| Vision | Cite declared identifiers (`STK-`, `BG-`, `FR-`, `CON-`, `R`); never quote the stakeholder verbatim. | DC §8.0 |
 | Use-Case Model | UCs trace 1:1 to declared processes (FR-001 to FR-013). Multi-actor on the same process = ONE UC with multiple scenarios. OIDC login, audit, authorization and offline retry are never standalone UCs: they appear in Supplementary Specification and via `<<include>>` where applicable. | Scope Guard Rules 6–7; DC baseline |
 | Supplementary Specification | Holds NFR-001 to NFR-006 thresholds, CON-001 to CON-020 constraints, and the cross-cutting mechanisms: OIDC authentication via Keycloak (CON-004, CON-005), AD group authorization (NFR-005), audit rules (NFR-004), offline retry and idempotency (FR-013), stand-in configuration contract (CON-014). | Scope Guard Rule 7 |
 | Software Architecture Document | Includes deployment topology as a section (single internal Windows Server site + PostgreSQL 18 on the internal estate, Keycloak inside the corporate network as an external consumed system per CON-005, AD over LDAP per CON-006). Never places Keycloak in a cloud node or as something this project installs. | CON-004, CON-005, CON-007 |
 | Design Model | Holds data structures inline (clockings, news, audit records, AD user id → worker category map) because Data Model trigger is NOT fired. References `docs/inputs/employee-portal-design.html` for boundary classes and UI states. | CON-012, CON-019 |
-| Implementation Model | Lives in SCM (`src/`, `tests/`). Razor Pages + page-level JavaScript only (no SPA framework, no client router, no service worker, no PWA manifest, no client cache of directory or news). | CON-002, Scope exclusions |
+| Implementation Model | Razor Pages + page-level JavaScript only (no SPA framework, no client router, no service worker, no PWA manifest, no client cache of directory or news). | CON-002, Scope exclusions |
 | Test Case | Includes explicit cases for: CSV exact columns/formats/timezone/empty clock-out (FR-004); single-featured invariant and unpublish-without-delete (FR-009, FR-010); offline retry up to 5 min with client timestamp and idempotency key plus "no connection" for directory/news (FR-013, AC-005); empty AD job title/extension (R001); keyboard-only and AA contrast (NFR-006); direct-SQL audit checks (NFR-004). | FR-004, FR-009, FR-010, FR-013, NFR-004, NFR-006, R001 |
-| Test Evaluation Summary | Written only once there is something to record, per IARI Development Process. | IARI Development Process |
 | User Documentation | English user-facing instructions (CON-020) for employees and HR; states that beyond 5 minutes offline the employee reports the clocking to HR (FR-013, AC-005) and that wrong AD attributes are fixed by Infrastructure in AD (Scope exclusions). | CON-020, FR-013 |
-| Release Notes | Lists known issues and handover notes for Infrastructure (CON-016). | CON-016 |
-| Iteration Plan | Built on the IARI Development Process for the current phase; names only stages and artifacts that phase runs. No token budget box (CON-009); no person-weeks or story points. | CON-009; DC §8.1 |
+| Iteration Plan | Built on the IARI Development Process for the current phase; names only stages and artifacts that phase runs (so no Business Process Analyst, Software Archaeologist or Capsule Designer work items). No token budget box (CON-009); no person-weeks or story points. | CON-009; DC §8.1 |
 | Iteration Assessment | Records measured tokens and elapsed time split into agent time and human queue time (never summed), plus process problems and improvements for the next iteration. | CON-009; DC §8.1 |
 | Risk List | Scores risks on the canonical P (1–5) and I (1–5) scales with magnitude bands. Bounds human gates (Infrastructure/HR validation feedback under CON-014, milestone confirmation) with a 14-day queue ceiling and estimate NONE. R001 and R002 are curated here. | DC Risk magnitude; CON-014 |
-| Review Record | Concrete findings recorded via `record_artifact_finding` before upsert; not a methodology essay. | Baseline |
-| Development Case | This delta document; re-evaluated every iteration. | Baseline |
-| Change Request | Ledger maintained by Change Control Manager once a change request exists; SCM issues carry live labels. | Baseline |
 
 ### Repository Documents (not project artifacts — referenced, never upserted)
 
