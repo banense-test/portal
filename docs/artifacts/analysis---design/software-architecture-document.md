@@ -881,12 +881,11 @@ stop
 Important distinction on clocking vs. LDAP: `UC-001` clock press uses the employee's AD user id from the validated OIDC session claims and writes only to PostgreSQL — it does **not** perform an LDAP lookup on the clock-press path. Therefore an LDAP outage never blocks clocking (`NFR-002`, `AC-001`), while directory-dependent views degrade cleanly per `CON-012`.
 
 ## Deployment View
-
-Deployment is a single internal site on Infrastructure's existing Windows Server estate (`CON-007`, `CON-016`). Keycloak and Active Directory are pre-existing nodes inside the corporate network (`CON-005`, `CON-006`), shown strictly as external consumed systems — never as something this project installs. Deployment Model optional artifact is not triggered (Development Case); this section is the deployment topology of record.
+Deployment is a single internal site on Infrastructure's existing Windows Server estate (`CON-007`, `CON-016`). Keycloak and Active Directory are pre-existing nodes inside the corporate network (`CON-005`, `CON-006`), shown strictly as external consumed systems — never as something this project installs. Deployment Model optional artifact is not triggered (Development Case); this section is the deployment topology of record, aligned with `docs/DEPLOYMENT_STRATEGY.md` (owner: Deployment Manager).
 
 ```plantuml
 @startuml
-title Candidate Deployment View - Corporate Network Topology and External Toolchain (CON-003..CON-016)
+title Deployment View - Corporate Network Topology and External Toolchain (CON-003..CON-016)
 
 skinparam packageStyle rectangle
 skinparam nodeStyle rectangle
@@ -898,8 +897,9 @@ package "Corporate Network (intra-network only, CON-005, CON-010)" as CorpNet {
   }
 
   node "Internal Windows Server Estate\n(operated by Infrastructure, CON-007, CON-016)" as WinSrv {
-    node "Windows Service / IIS hosting\n.NET 10 runtime (net10.0, CON-001)" as AppHost {
-      artifact "Portal Web Application\nRazor Pages + REST API\nCOMP-001..COMP-010" as AppArt
+    node "IIS Site + ASP.NET Core Module (in-process)\n.NET 10 Hosting Bundle (net10.0, CON-001)\nApp pool AlwaysRunning, idle timeout 0\n(NFR-003, NFR-001)" as AppHost {
+      artifact "Portal.Web Publish Package\nFramework-dependent dotnet publish\nRazor Pages + REST API\nCOMP-001..COMP-010 in one process" as AppArt
+      artifact "Data Protection Key Ring\nLocal ACL-protected folder outside\npublish dir (ADR-003)" as KeysArt
     }
     database "PostgreSQL 18 (major pinned, CON-003)\nInstalled & backed up by Infrastructure\n(CON-018 verified restore test)" as PG {
       artifact "Tables: clockings, news_items,\naudit_records, worker_categories\nNO employee attribute columns (CON-012)" as DbSchema
@@ -916,27 +916,29 @@ package "Corporate Network (intra-network only, CON-005, CON-010)" as CorpNet {
 }
 
 package "Outside Corporate Network - Development Toolchain Only" as DevNet {
-  node "Hosted SCM Provider CI\n(CON-008)" as CINode {
-    artifact "CI Pipeline (.github/workflows/)\ndotnet build + dotnet test\nNO prod secrets, NO prod data,\nNO deploy step (CON-008)" as CIPipe
+  node "Hosted SCM Provider CI (ubuntu-latest)\n(CON-008)" as CINode {
+    artifact "CI Pipeline (.github/workflows/ci.yml)\ndotnet restore / build / test\n(planned: publish package on tags)\nNO prod secrets, NO prod data,\nNO deploy step (CON-008)" as CIPipe
   }
   node "Team-Controlled Stand-ins (CON-014)\nDev/test environments only" as StandinNode {
-    artifact "Test OIDC Issuer Stand-in\nTest LDAP Directory Stand-in\n(3 offices, empty job title/extension R001,\nHR & non-HR group members)" as Standins
+    artifact "Test OIDC Issuer Stand-in\nTest LDAP Directory Stand-in\n(3 offices, empty job title/extension R001,\nHR & non-HR group members)\nEphemeral PostgreSQL 18 test DB" as Standins
   }
 }
 
-BrowserArt --> AppArt : HTTPS (intra-network)\nRazor pages + clocking POST\n(CON-010, NFR-001, NFR-002)
+BrowserArt --> AppArt : HTTPS 443 (intra-network)\nRazor pages + clocking POST\n(CON-010, NFR-001, NFR-002)
 BrowserArt --> KCProv : OIDC authorization redirect\n(intra-network, works with no internet link, CON-005)
 AppArt --> KCProv : OIDC back-channel / token validation\n(issuer, client id, secret from config, CON-014)
 AppArt --> ADDir : LDAP/LDAPS read-only queries\non demand (CON-006, CON-013)
-AppArt --> PG : SQL over TCP (Npgsql)\nACID transactions (NFR-004, FR-010)
+AppArt --> PG : SQL over TCP 5432 (Npgsql)\nACID transactions (NFR-004, FR-010)\nport reachable from Portal host only
+AppArt --> KeysArt : persist/read key ring\nacross app pool restarts
 
-CIPipe ..> Standins : automated tests only\n(CON-014, CON-015)
-CIPipe ..> AppArt : build artifact handover\nvia Infrastructure release process\n(CI never deploys, CON-008, CON-016)
+CIPipe ..> Standins : automated tests ONLY\n(CON-014, CON-015)
+CIPipe ..> AppArt : versioned publish package +\nSQL migration script via SCM release tag\nhandover to Infrastructure\n(CI never deploys, CON-008, CON-016)
 
 note bottom of CorpNet
   No internet link required for login or portal operation (CON-005, CON-010).
   No cloud node hosts Keycloak, AD, portal or PostgreSQL (CON-005, CON-007).
   No PWA, service worker, or client cache of directory or news (Scope Statement, FR-013).
+  Schema applied by Infrastructure from idempotent SQL migration script before app start.
   Backups: Infrastructure's existing server-backup practice (CON-018) - no project backup node/tooling.
 end note
 @enduml
@@ -947,18 +949,22 @@ end note
 | Node | Network Zone | Software / Artifact | Inbound / Outbound Protocols and Ports | Owner and Project Responsibility |
 |---|---|---|---|---|
 | Employee / HR workstation | Corporate network | Current Chrome or Edge (`CON-011`); browser runtime only | Outbound HTTPS `443` to Portal and Keycloak | Employee (`STK-004`); project supplies web app only — no install, no PWA |
-| Portal application host (Windows Server) | Corporate network | .NET 10 runtime (`net10.0`), Portal publish output; hosted as IIS site (in-process/ANCM) or Windows Service behind IIS | Inbound HTTPS `443` from corporate workstations only; outbound HTTPS `443` to Keycloak; outbound LDAP `389` / LDAPS `636` to AD; outbound TCP `5432` to PostgreSQL | Operated by Infrastructure (`CON-016`). Project delivers publish package, config template and migration scripts; Infrastructure deploys |
+| Portal application host (Windows Server) | Corporate network | IIS site + ASP.NET Core Module (ANCM) in-process, .NET 10 Hosting Bundle (`net10.0`), framework-dependent `Portal.Web` publish output | Inbound HTTPS `443` from corporate workstations only; outbound HTTPS `443` to Keycloak; outbound LDAP `389` / LDAPS `636` to AD; outbound TCP `5432` to PostgreSQL | Operated by Infrastructure (`CON-016`). Project delivers publish package, idempotent SQL migration script and config template; Infrastructure deploys |
 | PostgreSQL 18 instance | Corporate network (same Windows Server estate per `CON-003`) | PostgreSQL `18` (major pinned, patch floats) | Inbound TCP `5432` from Portal host only (not exposed to workstations or external network) | Installed, backed up (`CON-018`) and operated by Infrastructure (`STK-003`). Project supplies schema migrations only |
 | Keycloak server (pre-existing) | Corporate network (`CON-005`) | Existing Keycloak, federated to AD; OIDC client already registered (`STK-003`) | HTTPS `443` (browser redirect + portal back-channel discovery/token/JWKS) | Infrastructure (`CON-004`, `CON-015`). Project is OIDC client only — zero install/provisioning |
 | Active Directory DCs (pre-existing) | Corporate network | Existing AD LDAP/LDAPS and AD groups | LDAP `389` / LDAPS `636` read-only bind and search from Portal host | Infrastructure (`CON-013`, `CON-015`). Project never writes or administers AD |
-| Hosted SCM CI runner | Outside corporate network (development toolchain only, `CON-008`) | Hosted CI agent with .NET 10 SDK; ephemeral PostgreSQL 18 service/container and stand-ins for test job | Outbound to NuGet and SCM only; **no network path to production, real Keycloak or real AD** | Integrator owns `.github/workflows/`; build + test only, no secrets, no deploy (`CON-008`) |
+| Hosted SCM CI runner | Outside corporate network (development toolchain only, `CON-008`) | Hosted CI agent (`ubuntu-latest`) with .NET 10 SDK; ephemeral PostgreSQL 18 service/container and stand-ins for test job (Elaboration I1) | Outbound to NuGet and SCM only; **no network path to production, real Keycloak or real AD** | Integrator owns `.github/workflows/`; build + test (plus publish packaging on tags once added), no secrets, no deploy (`CON-008`) |
 
 ### Hosting, Availability and Handover Decisions
 
-- **Process hosting:** candidate hosting is ASP.NET Core behind IIS on the internal Windows Server (or Kestrel as a Windows Service with IIS reverse proxy — Deployment Manager records the chosen packaging in `docs/DEPLOYMENT_STRATEGY.md` with Infrastructure). Both give automatic process restart on crash and run `net10.0` natively on Infrastructure's existing estate (`STK-003`, `CON-007`).
+- **Process hosting (fixed in `docs/DEPLOYMENT_STRATEGY.md` §4):** IIS site with ASP.NET Core Module (ANCM) **in-process** on Windows Server, using the .NET 10 Hosting Bundle installed and patched by Infrastructure. IIS/ANCM provides automatic process restart on crash and application-pool recycling (`NFR-003` fault containment without clustering) and terminates TLS on the corporate intranet (`CON-010`). Kestrel as a standalone Windows Service is not selected (adds a second service lifecycle with no declared benefit at 200 users); `Program.cs` remains hosting-agnostic.
+- **Publish mode:** framework-dependent deployment (`dotnet publish src/Portal.Web -c Release`, `net10.0`) so Infrastructure applies .NET 10 patch updates centrally via the Hosting Bundle without redeploying the app (`CON-016`). Self-contained single-file publish is not used. CI packaging (`dotnet publish` + SQL migration script upload on tagged baselines, after green build/test) is added by Integrator in Elaboration/Construction; current `.github/workflows/ci.yml` runs restore/build/test only.
+- **Application pool settings (`NFR-003`, `NFR-001`):** `.NET CLR version = No Managed Code`, `startMode = AlwaysRunning`, idle timeout `0` (or scheduled recycle outside 07:00–19:00) configured by Infrastructure so the first employee at 07:00 does not pay cold-start JIT cost. No custom warmup service or hosted background job is introduced.
+- **Data Protection key persistence (`ADR-003`):** ASP.NET Core Data Protection keys persist to a dedicated local folder on the Windows Server host **outside the publish directory**, ACL-restricted to the IIS application pool identity, so session cookies survive app pool restarts, package swaps and rollbacks.
 - **Single-node proportionality:** one Portal application instance and one PostgreSQL 18 instance serve 200 employees. `NFR-003` requires availability Mon–Fri 7:00–19:00 and fault tolerance within the corporate network, explicitly not 24/7 and not multi-server clustering (`NFR-003-R2`). No load balancer, web farm, database replica or failover cluster is introduced.
 - **TLS and cookies:** HTTPS is used for browser-to-portal and browser-to-Keycloak traffic so session cookies (`Secure`, `HttpOnly`, `SameSite=Lax`) and OIDC redirects are protected on the corporate LAN. Certificate provisioning on the internal Windows Server is Infrastructure's operational task (`CON-016`).
-- **Schema deployment:** database schema changes ship as versioned EF Core migrations (or idempotent SQL migration scripts generated from them) applied by Infrastructure at deployment (or on application startup under Infrastructure's deployment account). The application starts against an empty database (`CON-017` — zero seed clockings, zero Excel import).
+- **Schema deployment:** database schema changes ship as versioned EF Core migrations (`COMP-010`, `ADR-008`) from which an **idempotent SQL migration script** is generated and shipped with each release package. Infrastructure applies that script with standard PostgreSQL tooling **before starting the new application version** — no .NET SDK or EF CLI on the production server and **no application-startup migration**. Migrations within a release are additive/backward-compatible with the previous application version so package rollback never requires destructive database rollback. The application starts against an empty database (`CON-017` — zero seed clockings, zero Excel import).
+- **Environments and acceptance gates (`docs/DEPLOYMENT_STRATEGY.md` §2, §7):** team development/automated test (hosted CI + dev machines, stand-ins only), pre-production/development acceptance site (Gate 1 on internal Windows Server estate), and production install site (Gate 2 on internal Windows Server estate). Human real-Keycloak/real-AD validation by Infrastructure with HR (`CON-014`) precedes Elaboration close for architecture and Gate 2 for release.
 - **Backups and monitoring:** covered by Infrastructure's existing server-backup practice with verified restore test (`CON-018`) and Infrastructure's monitoring/patching after handover (`CON-016`). Application emits standard .NET structured logs (`ILogger`) to Windows Event Log / local log files for Infrastructure diagnostics; no external APM or cloud logging service is introduced.
 
 ## Implementation View
