@@ -1195,7 +1195,6 @@ end note
 - **Multi-press days (Elaboration refinement for Requirements Specifier / Designer):** `Clocking` stores individual press events, so multiple in/out pairs on one day are representable. Candidate daily projection for `UC-002`/`UC-004` pairs presses chronologically (first `ClockIn` opens a work interval, next `ClockOut` closes it; `ClockIn` column shows first clock-in, `ClockOut` shows last clock-out when closed, `HoursWorked` sums completed intervals from exact instants). Requirements Specifier confirms multi-press pairing edge cases in Elaboration under `UC-005`/`FR-004` without changing the 8-column CSV contract.
 
 ## Size and Performance
-
 Scale basis is declared: 200 employees across 3 offices (`STK-004`), current Chrome and Edge on the corporate network (`CON-011`), single internal Windows Server site (`CON-007`). No horizontal scaling or high-throughput target is declared (`SCALE-01`).
 
 ### Data Volume (Derived Sizing Estimate from `STK-004`)
@@ -1222,7 +1221,7 @@ Scale basis is declared: 200 employees across 3 offices (`STK-004`), current Chr
 ### Performance Risks and Mitigations
 
 - **LDAP latency variability across 3 offices:** mitigated by server-side LDAP filters, attribute projection limited to the 7 needed attributes + `ad_user_id` (never fetching all AD attributes), connection reuse where safe, and the `2 s` timeout bound. No local employee cache is introduced because `CON-012` forbids it.
-- **First-request JIT / cold start after idle:** IIS application pool idle timeout and recycling are configured by Infrastructure during Mon–Fri 7:00–19:00 operating hours (`NFR-003`, `CON-016`); Deployment Manager documents keeping the app pool warm during working hours in `docs/DEPLOYMENT_STRATEGY.md` (standard IIS setting, no custom warmup service).
+- **First-request JIT / cold start after idle:** IIS application pool `startMode = AlwaysRunning` and idle timeout `0` (with recycling scheduled outside Mon–Fri 07:00–19:00) are configured by Infrastructure per `docs/DEPLOYMENT_STRATEGY.md` §4 (`NFR-003`, `CON-016`); no custom warmup service or hosted background job is introduced.
 - **Verification in Elaboration:** `NFR-001` measured with browser navigation timing (`navigationStart` to interactive clocking button) on current Chrome and Edge over the corporate network; `NFR-002` measured from fetch dispatch to confirmation rendered. Server timings alone never close `NFR-001` (`NFR-001-R1`).
 
 ## Quality
