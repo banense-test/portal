@@ -91,14 +91,13 @@ end note
 ```
 
 ## Disciplines and Intensity
-
-Discipline intensity per phase is **per canonical matrix** of the IARI DC baseline (Business Modeling High/High/Low/Minimal; Requirements Critical/High/Medium/Low; Analysis & Design Medium/Critical/High/Low; Implementation Medium/Medium/Critical/Medium; Test Low/Medium/Critical/High; Deployment Low/Low/Medium/Critical; Configuration & Change Management Medium/Medium/High/Medium; Project Management High/Medium/High/Medium; Environment High/Medium/Low/Low). No intensity deviation is requested or self-granted.
+Discipline intensity per phase is **per canonical matrix** of the IARI DC baseline. No intensity deviation is requested or self-granted.
 
 | Discipline | Activation delta | Reason |
 |---|---|---|
 | Business Modeling | **INACTIVE** in all phases (`business-process-led = false`). | Portal automates three internal administrative tasks (clocking, news, directory lookup) for 200 employees without re-engineering a cross-functional business process or defining business-worker workflows. Business context is already fully declared in Vision, FR-001 to FR-013 and NFR-001 to NFR-006. Business Process Analyst does not take a turn. |
-| Discovery | **INACTIVE** (baseline activation rule, restated for clarity only — not a project override). | Greenfield system, not built on an existing software system; Software Archaeologist does not work. |
-| Requirements, Analysis & Design, Implementation, Test, Deployment, Configuration & Change Management, Project Management, Environment | ACTIVE per baseline (always active). | No change. |
+
+All other disciplines remain ACTIVE per the baseline activation rules (Discovery is already INACTIVE on this greenfield project by that baseline rule, not by a project override).
 
 ```plantuml
 @startuml
