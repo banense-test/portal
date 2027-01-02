@@ -314,7 +314,6 @@ FURPS+ Supportability covers maintainability, configurability, testability again
 | VOL-01 | Vision Features (Volatility), FR-004, FR-011, FR-012, FR-013 | Medium-volatility rules are encapsulated behind dedicated components rather than spread across UI and persistence: CSV formatting/timezone/correction-flag rules (FR-004), LDAP attribute mapping and empty-attribute presentation (FR-011, R001), worker-category option set (FR-012), and offline retry timing/storage (FR-013). | Software Architecture Document and Design Model show dedicated components/services for these four volatility loci. |
 
 ## Design Constraints
-
 All declared technical, architectural, business-rule and operational constraints CON-001 to CON-020 bind design and implementation. None is optional.
 
 | Constraint ID | Type | Binding Design Constraint |
@@ -337,7 +336,7 @@ All declared technical, architectural, business-rule and operational constraints
 | CON-016 | Operational | Infrastructure operates production (deployment, monitoring, patching) after handover at end of Transition; development team does not run it afterwards. |
 | CON-017 | BusinessRule | No data migration; portal starts empty; historical Excel sheets stay read-only on shared drive and are not imported; BG-002 applies to new clockings only. |
 | CON-018 | Operational | Backups via Infrastructure's existing server-backup practice (restorable, confirmed in writing with verified restore test); no backup design/tooling/restore procedure in project. |
-| CON-019 | Technical | `docs/inputs/employee-portal-design.html` is mandatory and authoritative for layout, components, states, palette and design tokens. Committed in repository; not pending. Accessibility thresholds of NFR-006 apply as specified in Usability. |
+| CON-019 | Technical | `docs/inputs/employee-portal-design.html` is mandatory and authoritative for layout, components, states, palette and design tokens. Committed in repository; not pending. NFR-006 accessibility thresholds (AA contrast, visible focus, interactive targets >= 40px, full keyboard-only operability) apply alongside CON-019: interactive chips are rendered as keyboard-focusable controls with >= 40px hit area, and any mockup color pairing below AA contrast is adjusted within the declared palette to reach AA. |
 | CON-020 | BusinessRule | UI language English for all user-facing text, per `docs/inputs/employee-portal-design.html`. |
 
 ### Scope Exclusions Binding on Design (Scope Statement and Declared NFRs)
